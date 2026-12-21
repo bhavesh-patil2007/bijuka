@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { DISTRICTS, fetchLiveWeatherAdvisory } from '@/lib/weather';
 import type { Language } from '@/lib/i18n';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
