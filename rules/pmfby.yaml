@@ -1,0 +1,99 @@
+id: pmfby
+version: "2026.1"
+name:
+  en: "PMFBY Crop Insurance"
+  hi: "पीएमएफबीवाई फसल बीमा"
+  mr: "पीएमएफबीवाय पीक विमा"
+benefit:
+  en: "Affordable crop insurance covering natural calamities, pests, and post-harvest losses (2% Kharif, 1.5% Rabi, 5% commercial/horticultural farmer premium share)."
+  hi: "प्राकृतिक आपदाओं, कीटों और कटाई के बाद के नुकसान से फसल बीमा सुरक्षा (खरीफ 2%, रबी 1.5%, वाणिज्यिक/बागवानी 5% किसान प्रीमियम)।"
+  mr: "नैसर्गिक आपत्ती, कीड आणि काढणीनंतरच्या नुकसानीपासून पीक विमा संरक्षण (खरीप 2%, रब्बी 1.5%, नगदी/फळपिके 5% शेतकरी हप्ता)."
+portal_url: "https://pmfby.gov.in"
+source_title: "PMFBY Kharif-23 Operational Guidelines, GoI"
+last_updated: "2024-11-06"
+stale_threshold_days: 540
+questions:
+  - id: notified_crop_area
+    text:
+      en: "Is your crop in a notified crop & notified area (district/taluka/circle) for the current season?"
+      hi: "क्या आपकी फसल वर्तमान सीजन के लिए अधिसूचित फसल और अधिसूचित क्षेत्र में है?"
+      mr: "तुमचे पीक सध्याच्या हंगामासाठी अधिसूचित पीक व अधिसूचित क्षेत्रात आहे का?"
+    type: "boolean"
+    required_value: true
+    clause: "Section 3 - Coverage of Notified Crops & Areas"
+    source_url: "https://pmfby.gov.in"
+    fail_reason:
+      en: "PMFBY applies only to crops and insurance units notified by the respective State Government for the season."
+      hi: "पीएमएफबीवाई केवल राज्य सरकार द्वारा उस सीजन के लिए अधिसूचित फसलों और क्षेत्रों पर लागू होता है।"
+      mr: "पीएमएफबीवाय केवळ राज्य शासनाने हंगामासाठी अधिसूचित केलेल्या पिकांना व क्षेत्रांनाच लागू होतो."
+  - id: cultivating_crop
+    text:
+      en: "Are you actively cultivating the insured crop (as landowner, tenant, or sharecropper)?"
+      hi: "क्या आप उस फसल की सक्रिय रूप से खेती कर रहे हैं (भूमिस्वामी, किरायेदार या बटाईदार के रूप में)?"
+      mr: "तुम्ही त्या पिकाची प्रत्यक्ष लागवड करत आहात का (जमीनमालक, कुळ किंवा वाट्याने)?"
+    type: "boolean"
+    required_value: true
+    clause: "Section 4.1 - Farmer Eligibility"
+    source_url: "https://pmfby.gov.in"
+    fail_reason:
+      en: "Only farmers actually cultivating the notified crop in the notified area are eligible for coverage."
+      hi: "केवल अधिसूचित क्षेत्र में वास्तव में फसल उगाने वाले किसान ही बीमा के लिए पात्र हैं।"
+      mr: "अधिसूचित क्षेत्रात प्रत्यक्ष पीक घेणारे शेतकरीच विम्यासाठी पात्र असतात."
+  - id: within_cutoff_date
+    text:
+      en: "Are you applying before the state's official enrolment cut-off date for this season?"
+      hi: "क्या आप इस सीजन की आधिकारिक नामांकन अंतिम तिथि से पहले आवेदन कर रहे हैं?"
+      mr: "तुम्ही या हंगामाच्या अधिकृत नोंदणी अंतिम तारखेपूर्वी अर्ज करत आहात का?"
+    type: "tristate"
+    recommended_value: true
+    clause: "Section 11 - Cut-off Date for Enrolment"
+    source_url: "https://pmfby.gov.in"
+    missing_note:
+      en: "Confirm the exact district cut-off date on pmfby.gov.in or with your CSC/bank."
+      hi: "pmfby.gov.in या अपने CSC/बैंक से जिले की अंतिम तिथि की पुष्टि करें।"
+      mr: "pmfby.gov.in वर किंवा तुमच्या CSC/बँकेतून जिल्ह्याची अंतिम तारीख तपासा."
+  - id: land_sowing_proof_ready
+    text:
+      en: "Do you have land record (7/12 / RoR) or tenancy agreement and sowing certificate ready?"
+      hi: "क्या आपके पास भूमि रिकॉर्ड (7/12 / RoR) या किरायेदारी समझौता और बुवाई प्रमाणपत्र तैयार है?"
+      mr: "तुमच्याकडे 7/12 उतारा (किंवा भाडेपट्टा करार) आणि पीक पेरणी प्रमाणपत्र तयार आहे का?"
+    type: "tristate"
+    recommended_value: true
+    clause: "Section 10 - Mandatory Documentation"
+    source_url: "https://pmfby.gov.in"
+    missing_note:
+      en: "Obtain a sowing certificate from your Patwari/Talathi or Gram Sevak before enrolling."
+      hi: "नामांकन से पहले पटवारी/तलाठी या ग्राम सेवक से बुवाई प्रमाणपत्र प्राप्त करें।"
+      mr: "नोंदणीपूर्वी तलाठी किंवा ग्रामसेवकाकडून पीक पेरणी प्रमाणपत्र घ्या."
+  - id: has_crop_loan_kcc
+    text:
+      en: "Do you have an active KCC / seasonal crop loan (optional enrolment for both loanee & non-loanee)?"
+      hi: "क्या आपके पास सक्रिय केसीसी/फसल ऋण है (ऋणी और गैर-ऋणी दोनों किसानों के लिए वैकल्पिक)?"
+      mr: "तुमच्याकडे सुरू केसीसी/पीक कर्ज आहे का (कर्जदार व बिगर-कर्जदार दोघांसाठी ऐच्छिक)?"
+    type: "boolean"
+    required_value: null
+    clause: "Section 4.2 - Voluntary Participation (Loanee & Non-Loanee)"
+    source_url: "https://pmfby.gov.in"
+documents:
+  - en: "Aadhaar Card"
+    hi: "आधार कार्ड"
+    mr: "आधार कार्ड"
+  - en: "Land record (7/12 extract / Khasra / Khatauni) or Tenancy Agreement"
+    hi: "भूमि रिकॉर्ड (7/12 उतारा / खसरा / खतौनी) या किरायेदारी करार"
+    mr: "भूमी अभिलेख (7/12 उतारा) किंवा भाडेपट्टा करार"
+  - en: "Sowing Certificate / Self-declaration of crop sown"
+    hi: "बुवाई प्रमाणपत्र / बोई गई फसल का स्व-घोषणापत्र"
+    mr: "पीक पेरणी प्रमाणपत्र / स्वयंघोषणापत्र"
+  - en: "Bank Passbook (first page with Account No. & IFSC)"
+    hi: "बैंक पासबुक (खाता संख्या और IFSC वाला पहला पृष्ठ)"
+    mr: "बँक पासबुक (खाते क्रमांक व IFSC सह पहिले पान)"
+steps:
+  - en: "Check notified crop, district premium rate, and cut-off date on pmfby.gov.in."
+    hi: "pmfby.gov.in पर अधिसूचित फसल, प्रीमियम दर और अंतिम तिथि जांचें।"
+    mr: "pmfby.gov.in वर अधिसूचित पीक, हप्ता दर आणि अंतिम तारीख तपासा."
+  - en: "Apply online via pmfby.gov.in, the Crop Insurance App, your bank branch, or nearest CSC."
+    hi: "pmfby.gov.in, क्रॉप इंश्योरेंस ऐप, बैंक शाखा या नजदीकी CSC से आवेदन करें।"
+    mr: "pmfby.gov.in, क्रॉप इन्शुरन्स अ‍ॅप, बँक शाखा किंवा जवळच्या CSC मधून अर्ज करा."
+  - en: "Report localized crop loss within 72 hours via the Crop Insurance App or helpline 14447."
+    hi: "स्थानीय फसल नुकसान की सूचना 72 घंटे के भीतर ऐप या हेल्पलाइन 14447 पर दें।"
+    mr: "स्थानिक पीक नुकसानीची माहिती 72 तासांच्या आत अ‍ॅपवर किंवा हेल्पलाइन 14447 वर द्या."
