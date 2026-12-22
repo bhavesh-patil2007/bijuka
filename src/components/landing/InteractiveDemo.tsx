@@ -111,7 +111,7 @@ export function InteractiveDemo() {
             </h2>
           </div>
           <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--fg-muted)]">
-            Sample answers
+            Illustrative sample answers
           </span>
         </div>
       </ScrollReveal>
@@ -167,7 +167,7 @@ export function InteractiveDemo() {
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--fg)] hover:border-[var(--primary)]"
               >
                 <span>{c.title}</span>
-                <span className="text-[var(--fg-subtle)]">({c.date})</span>
+                <span className="text-[var(--fg-subtle)]">({c.date} · sample)</span>
                 <ExternalLink className="h-3 w-3 text-[var(--primary)]" />
               </a>
             ))}
