@@ -22,10 +22,12 @@ import {
   type QualityReport,
 } from '@/lib/qualityTier';
 import { LiteFallback } from '@/components/hero3d/LiteFallback';
+import { VerifyDiagram2D } from '@/components/hero3d/VerifyDiagram2D';
 import {
   SCENE_CAPTIONS,
   SOURCE_NODES,
   type SceneIndex,
+  type VerifySimulation,
 } from '@/components/hero3d/sceneData';
 import type { Scene3DStats } from '@/components/hero3d/FarmlandCanvas';
 
@@ -68,6 +70,7 @@ export function HeroSection() {
   const { lang, theme } = useApp();
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
+  const verifyModeRef = useRef<VerifySimulation>('pass');
 
   const [report, setReport] = useState<QualityReport | null>(null);
   const [stats, setStats] = useState<Scene3DStats | null>(null);
@@ -76,6 +79,12 @@ export function HeroSection() {
   const [activeScene, setActiveScene] = useState<SceneIndex>(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSourceId, setActiveSourceId] = useState<string>(SOURCE_NODES[0].id);
+  const [verifyMode, setVerifyMode] = useState<VerifySimulation>('pass');
+
+  const setSimMode = (next: VerifySimulation) => {
+    verifyModeRef.current = next;
+    setVerifyMode(next);
+  };
 
   useEffect(() => {
     setReport(detectQualityTier());
@@ -91,7 +100,7 @@ export function HeroSection() {
       const p = Math.min(1, Math.max(0, -rect.top / totalScrollable));
       progressRef.current = p;
       setScrollProgress(p);
-      const scene: SceneIndex = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      const scene: SceneIndex = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
       setActiveScene((prev) => (prev === scene ? prev : scene));
     };
 
@@ -121,7 +130,7 @@ export function HeroSection() {
     const el = stageRef.current;
     if (!el) return;
     const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
-    const targetP = scene === 0 ? 0 : scene === 1 ? 0.5 : 0.96;
+    const targetP = scene === 0 ? 0 : scene === 1 ? 0.37 : scene === 2 ? 0.62 : 0.96;
     const top = el.offsetTop + totalScrollable * targetP;
     window.scrollTo({ top, behavior: 'smooth' });
   };
@@ -161,7 +170,7 @@ export function HeroSection() {
   const activeSource = SOURCE_NODES.find((s) => s.id === activeSourceId) || SOURCE_NODES[0];
 
   return (
-    <div ref={stageRef} className="relative h-[270vh] w-full border-b border-[var(--border)]">
+    <div ref={stageRef} className="relative h-[360vh] w-full border-b border-[var(--border)]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
         {/* Background: 3D procedural farmland (scroll-scrubbed) or matching LITE CSS/SVG fallback */}
         {use3D ? (
@@ -169,6 +178,7 @@ export function HeroSection() {
             tier={report.tier as 'HIGH' | 'MEDIUM'}
             dark={theme === 'dark'}
             progressRef={progressRef}
+            verifyModeRef={verifyModeRef}
             onStats={setStats}
             onContextLost={handleContextLost}
           />
@@ -221,7 +231,7 @@ export function HeroSection() {
               />
             </div>
 
-            {([0, 1, 2] as SceneIndex[]).map((idx) => {
+            {([0, 1, 2, 3] as SceneIndex[]).map((idx) => {
               const info = SCENE_CAPTIONS.rail[idx];
               const isActive = activeScene === idx;
               return (
@@ -253,8 +263,8 @@ export function HeroSection() {
         </aside>
 
         {/* Mobile compact scene stepper pill */}
-        <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] items-center justify-center gap-1.5 px-4 md:hidden">
-          {([0, 1, 2] as SceneIndex[]).map((idx) => {
+        <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] flex-wrap items-center justify-center gap-1.5 px-4 md:hidden">
+          {([0, 1, 2, 3] as SceneIndex[]).map((idx) => {
             const info = SCENE_CAPTIONS.rail[idx];
             const isActive = activeScene === idx;
             return (
@@ -509,6 +519,87 @@ export function HeroSection() {
               <div className="text-center text-[11px] text-[var(--fg-subtle)]">
                 {SCENE_CAPTIONS.retrieve.tooltipHint[lang]}
               </div>
+            </div>
+          </div>
+
+          {/* SCENE 3: VERIFY (4 gates + "Simulate a problem" switch + 2D diagram) */}
+          <div
+            aria-hidden={activeScene !== 3}
+            className={`absolute inset-x-4 mx-auto max-w-3xl transition-all duration-500 ease-out ${
+              activeScene === 3
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="glass-card rounded-[2rem] p-5 sm:p-7 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {SCENE_CAPTIONS.verify.eyebrow[lang]}
+                </span>
+                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-[11px] font-semibold text-[var(--fg-muted)]">
+                  {SCENE_CAPTIONS.verify.simulationBadge[lang]}
+                </span>
+              </div>
+
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-3xl">
+                {SCENE_CAPTIONS.verify.title[lang]}
+              </h2>
+
+              {/* Keyboard-accessible "Simulate a problem" radiogroup */}
+              <div className="space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wide text-[var(--fg-muted)]">
+                  {SCENE_CAPTIONS.verify.switchLabel[lang]}
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label={SCENE_CAPTIONS.verify.switchLabel[lang]}
+                  className="flex flex-wrap gap-2"
+                  onKeyDown={(e) => {
+                    const order: VerifySimulation[] = ['pass', 'stale', 'conflict', 'unsupported'];
+                    const i = order.indexOf(verifyMode);
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setSimMode(order[(i + 1) % order.length]);
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setSimMode(order[(i - 1 + order.length) % order.length]);
+                    }
+                  }}
+                >
+                  {(['pass', 'stale', 'conflict', 'unsupported'] as VerifySimulation[]).map((m) => {
+                    const selected = verifyMode === m;
+                    const activeColor =
+                      m === 'pass'
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : m === 'stale'
+                        ? 'border-amber-500 bg-amber-500 text-white'
+                        : m === 'conflict'
+                        ? 'border-orange-600 bg-orange-600 text-white'
+                        : 'border-rose-600 bg-rose-600 text-white';
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
+                        onClick={() => setSimMode(m)}
+                        className={`min-h-[42px] rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                          selected
+                            ? activeColor
+                            : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--primary)]'
+                        }`}
+                      >
+                        {SCENE_CAPTIONS.verify.modes[m][lang]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Accessible 2D animated diagram (primary visual in LITE, synchronized status panel in 3D) */}
+              <VerifyDiagram2D mode={verifyMode} lang={lang} lite={!use3D} />
             </div>
           </div>
         </div>

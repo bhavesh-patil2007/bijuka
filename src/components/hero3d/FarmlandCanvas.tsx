@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { TIER_CONFIGS, type QualityTier } from '@/lib/qualityTier';
-import { SOURCE_NODES } from './sceneData';
+import { SOURCE_NODES, type VerifySimulation } from './sceneData';
 
 export interface Scene3DStats {
   tier: Exclude<QualityTier, 'LITE'>;
@@ -19,6 +19,7 @@ interface FarmlandCanvasProps {
   tier: Exclude<QualityTier, 'LITE'>;
   dark: boolean;
   progressRef: MutableRefObject<number>;
+  verifyModeRef: MutableRefObject<VerifySimulation>;
   onStats?: (stats: Scene3DStats) => void;
   onContextLost?: () => void;
 }
@@ -117,6 +118,7 @@ export default function FarmlandCanvas({
   tier,
   dark,
   progressRef,
+  verifyModeRef,
   onStats,
   onContextLost,
 }: FarmlandCanvasProps) {
@@ -342,6 +344,74 @@ export default function FarmlandCanvas({
     retrieveGroup.add(new THREE.LineSegments(beamGeo, beamMat));
     scene.add(retrieveGroup);
 
+    // 6. Scene 3 (VERIFY): 4 glowing gate frames + light packets + conflict split orbs (RBI 3L / PIB 5L)
+    const verifyGroup = new THREE.Group();
+    const gateXs = [-3.6, -1.2, 1.2, 3.6];
+    const gateZ = -4.6;
+    const gateY = 2.05;
+    const gateGeo = new THREE.TorusGeometry(0.72, 0.045, 8, 28);
+    const gateMats: THREE.MeshBasicMaterial[] = [];
+    const gateMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: darkRef.current ? 0x22c55e : 0x166534,
+        transparent: true,
+        opacity: 0,
+      });
+      const gate = new THREE.Mesh(gateGeo, mat);
+      gate.position.set(gateXs[i], gateY, gateZ);
+      gate.rotation.y = Math.PI / 2;
+      verifyGroup.add(gate);
+      gateMats.push(mat);
+      gateMeshes.push(gate);
+    }
+
+    const packetGeo = new THREE.SphereGeometry(0.22, 12, 12);
+    const mainPacketMat = new THREE.MeshBasicMaterial({
+      color: 0x22c55e,
+      transparent: true,
+      opacity: 0,
+    });
+    const mainPacket = new THREE.Mesh(packetGeo, mainPacketMat);
+    verifyGroup.add(mainPacket);
+
+    const orbRbiMat = new THREE.MeshBasicMaterial({
+      color: 0xf97316,
+      transparent: true,
+      opacity: 0,
+    });
+    const orbRbi = new THREE.Mesh(packetGeo, orbRbiMat);
+    verifyGroup.add(orbRbi);
+
+    const orbPibMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0,
+    });
+    const orbPib = new THREE.Mesh(packetGeo, orbPibMat);
+    verifyGroup.add(orbPib);
+
+    const rbiLabelTex = createTextSpriteTexture('INR 3L · RBI', darkRef.current);
+    const rbiLabelMat = new THREE.SpriteMaterial({ map: rbiLabelTex, transparent: true, opacity: 0, depthTest: false });
+    const rbiLabel = new THREE.Sprite(rbiLabelMat);
+    rbiLabel.scale.set(1.85, 0.46, 1);
+    verifyGroup.add(rbiLabel);
+
+    const pibLabelTex = createTextSpriteTexture('INR 5L · PIB', darkRef.current);
+    const pibLabelMat = new THREE.SpriteMaterial({ map: pibLabelTex, transparent: true, opacity: 0, depthTest: false });
+    const pibLabel = new THREE.Sprite(pibLabelMat);
+    pibLabel.scale.set(1.85, 0.46, 1);
+    verifyGroup.add(pibLabel);
+
+    const staleLabelTex = createTextSpriteTexture('STALE', darkRef.current);
+    const staleLabelMat = new THREE.SpriteMaterial({ map: staleLabelTex, transparent: true, opacity: 0, depthTest: false });
+    const staleLabel = new THREE.Sprite(staleLabelMat);
+    staleLabel.position.set(gateXs[1], gateY + 1.15, gateZ);
+    staleLabel.scale.set(1.3, 0.34, 1);
+    verifyGroup.add(staleLabel);
+
+    scene.add(verifyGroup);
+
     const onPointerMove = (e: PointerEvent) => {
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -359,13 +429,15 @@ export default function FarmlandCanvas({
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    // Camera keyframes for Scenes 0, 1, 2
+    // Camera keyframes for Scenes 0, 1, 2, 3
     const cam0 = new THREE.Vector3(0, 3.3, 12.2);
     const cam1 = new THREE.Vector3(1.6, 2.25, 7.6);
     const cam2 = new THREE.Vector3(-0.8, 3.85, 8.6);
+    const cam3 = new THREE.Vector3(0, 2.65, 6.2);
     const look0 = new THREE.Vector3(0, 0.2, -6);
     const look1 = new THREE.Vector3(0, 1.0, -2.5);
     const look2 = new THREE.Vector3(0, 2.2, -5.6);
+    const look3 = new THREE.Vector3(0, 2.05, -4.6);
     const desiredCam = new THREE.Vector3();
     const desiredLook = new THREE.Vector3();
 
@@ -388,15 +460,19 @@ export default function FarmlandCanvas({
       smoothedProgress += (progressRef.current - smoothedProgress) * 0.08;
       const p = smoothedProgress;
 
-      // Camera scrubbing across Scene 0 -> Scene 1 -> Scene 2
-      if (p <= 0.5) {
-        const s = smoothstep(0.0, 0.5, p);
+      // Camera scrubbing across Scene 0 -> Scene 1 -> Scene 2 -> Scene 3
+      if (p <= 0.33) {
+        const s = smoothstep(0.0, 0.33, p);
         desiredCam.lerpVectors(cam0, cam1, s);
         desiredLook.lerpVectors(look0, look1, s);
-      } else {
-        const s = smoothstep(0.5, 1.0, p);
+      } else if (p <= 0.66) {
+        const s = smoothstep(0.33, 0.66, p);
         desiredCam.lerpVectors(cam1, cam2, s);
         desiredLook.lerpVectors(look1, look2, s);
+      } else {
+        const s = smoothstep(0.66, 1.0, p);
+        desiredCam.lerpVectors(cam2, cam3, s);
+        desiredLook.lerpVectors(look2, look3, s);
       }
 
       const px = pointerRef.current.x * 0.75;
@@ -428,24 +504,121 @@ export default function FarmlandCanvas({
       }
       pGeo.attributes.position.needsUpdate = true;
 
-      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.48)
-      const speakWeight = smoothstep(0.18, 0.38, p) * (1 - smoothstep(0.62, 0.80, p));
+      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.36)
+      const speakWeight = smoothstep(0.16, 0.30, p) * (1 - smoothstep(0.45, 0.56, p));
       speakGroup.visible = speakWeight > 0.01;
       for (let i = 0; i < ringMeshes.length; i++) {
-        const pulse = ((t * 0.65 + i * 0.33) % 1);
+        const pulse = (t * 0.65 + i * 0.33) % 1;
         const s = 0.65 + pulse * 2.2;
         ringMeshes[i].scale.set(s, s, 1);
         ringMats[i].opacity = speakWeight * (1 - pulse) * 0.55;
       }
 
-      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (ramps from p = 0.58 -> 1.0)
-      const retrieveWeight = smoothstep(0.58, 0.78, p);
+      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (peaks around p = 0.62)
+      const retrieveWeight = smoothstep(0.44, 0.58, p) * (1 - smoothstep(0.72, 0.84, p));
       retrieveGroup.visible = retrieveWeight > 0.01;
       beamMat.opacity = retrieveWeight * (darkRef.current ? 0.55 : 0.42);
       for (let i = 0; i < spriteObjects.length; i++) {
         const base = SOURCE_NODES[i].worldPos;
         spriteObjects[i].position.y = base[1] + Math.sin(t * 1.1 + i * 0.9) * 0.11;
         spriteMats[i].opacity = retrieveWeight;
+      }
+
+      // Scene 3 (VERIFY) 4 gates + light packet simulation
+      const verifyWeight = smoothstep(0.70, 0.84, p);
+      verifyGroup.visible = verifyWeight > 0.01;
+      if (verifyGroup.visible) {
+        const mode = verifyModeRef.current;
+        const greenHex = darkRef.current ? 0x22c55e : 0x166534;
+        const amberHex = 0xf59e0b;
+        const orangeHex = 0xf97316;
+        const redHex = 0xef4444;
+
+        for (let i = 0; i < 4; i++) {
+          let hex = greenHex;
+          let alpha = 0.72;
+          if (mode === 'stale' && i === 1) hex = amberHex;
+          else if (mode === 'conflict' && i === 2) hex = orangeHex;
+          else if (mode === 'unsupported') {
+            hex = i === 0 ? redHex : 0x64748b;
+            alpha = i === 0 ? 0.85 : 0.25;
+          }
+          gateMats[i].color.setHex(hex);
+          gateMats[i].opacity = verifyWeight * alpha;
+        }
+
+        const cycle = (t * 0.34) % 1;
+        const startX = -5.1;
+        const endX = 5.1;
+        const pxPos = startX + cycle * (endX - startX);
+
+        if (mode === 'pass') {
+          mainPacket.visible = true;
+          mainPacket.position.set(pxPos, gateY, gateZ);
+          mainPacket.scale.setScalar(1);
+          mainPacketMat.color.setHex(greenHex);
+          mainPacketMat.opacity = verifyWeight;
+          orbRbi.visible = false;
+          orbPib.visible = false;
+          rbiLabel.visible = false;
+          pibLabel.visible = false;
+          staleLabel.visible = false;
+        } else if (mode === 'stale') {
+          mainPacket.visible = true;
+          mainPacket.position.set(pxPos, gateY, gateZ);
+          mainPacket.scale.setScalar(1 + Math.sin(t * 6) * 0.12);
+          mainPacketMat.color.setHex(pxPos >= gateXs[1] ? amberHex : greenHex);
+          mainPacketMat.opacity = verifyWeight;
+          orbRbi.visible = false;
+          orbPib.visible = false;
+          rbiLabel.visible = false;
+          pibLabel.visible = false;
+          staleLabel.visible = true;
+          staleLabelMat.opacity = verifyWeight;
+        } else if (mode === 'conflict') {
+          const splitX = gateXs[2];
+          if (pxPos < splitX) {
+            mainPacket.visible = true;
+            mainPacket.position.set(pxPos, gateY, gateZ);
+            mainPacket.scale.setScalar(1);
+            mainPacketMat.color.setHex(greenHex);
+            mainPacketMat.opacity = verifyWeight;
+            orbRbi.visible = false;
+            orbPib.visible = false;
+            rbiLabel.visible = false;
+            pibLabel.visible = false;
+          } else {
+            mainPacket.visible = false;
+            const splitT = Math.min(1, (pxPos - splitX) / 2.2);
+            orbRbi.visible = true;
+            orbPib.visible = true;
+            orbRbi.position.set(pxPos, gateY + splitT * 0.9, gateZ);
+            orbPib.position.set(pxPos, gateY - splitT * 0.9, gateZ);
+            orbRbiMat.opacity = verifyWeight;
+            orbPibMat.opacity = verifyWeight;
+            rbiLabel.visible = true;
+            pibLabel.visible = true;
+            rbiLabel.position.set(orbRbi.position.x, orbRbi.position.y + 0.52, gateZ);
+            pibLabel.position.set(orbPib.position.x, orbPib.position.y - 0.52, gateZ);
+            rbiLabelMat.opacity = verifyWeight;
+            pibLabelMat.opacity = verifyWeight;
+          }
+          staleLabel.visible = false;
+        } else {
+          // unsupported: packet dissolves right at Gate 1, nothing passes
+          mainPacket.visible = true;
+          const hitX = Math.min(pxPos, gateXs[0] + 0.2);
+          const dissolve = Math.max(0, 1 - Math.max(0, (pxPos - (gateXs[0] - 0.6)) / 1.2));
+          mainPacket.position.set(hitX, gateY, gateZ);
+          mainPacket.scale.setScalar(Math.max(0.01, dissolve * 1.15));
+          mainPacketMat.color.setHex(redHex);
+          mainPacketMat.opacity = verifyWeight * dissolve;
+          orbRbi.visible = false;
+          orbPib.visible = false;
+          rbiLabel.visible = false;
+          pibLabel.visible = false;
+          staleLabel.visible = false;
+        }
       }
 
       renderer.render(scene, camera);
@@ -494,12 +667,24 @@ export default function FarmlandCanvas({
       spriteMats.forEach((m) => m.dispose());
       beamGeo.dispose();
       beamMat.dispose();
+      gateGeo.dispose();
+      gateMats.forEach((m) => m.dispose());
+      packetGeo.dispose();
+      mainPacketMat.dispose();
+      orbRbiMat.dispose();
+      orbPibMat.dispose();
+      rbiLabelTex.dispose();
+      rbiLabelMat.dispose();
+      pibLabelTex.dispose();
+      pibLabelMat.dispose();
+      staleLabelTex.dispose();
+      staleLabelMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
       }
     };
-  }, [tier, dark, progressRef, onStats, onContextLost]);
+  }, [tier, dark, progressRef, verifyModeRef, onStats, onContextLost]);
 
   return (
     <div

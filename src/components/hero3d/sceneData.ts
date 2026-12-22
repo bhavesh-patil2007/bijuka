@@ -1,6 +1,7 @@
 import type { Language } from '@/lib/i18n';
 
-export type SceneIndex = 0 | 1 | 2;
+export type SceneIndex = 0 | 1 | 2 | 3;
+export type VerifySimulation = 'pass' | 'stale' | 'conflict' | 'unsupported';
 
 export interface SourceNodeDef {
   id: string;
@@ -106,6 +107,7 @@ export const SCENE_CAPTIONS = {
     0: { code: '00', en: 'HOME', hi: 'होम', mr: 'मुखपृष्ठ' },
     1: { code: '01', en: 'SPEAK', hi: 'बोलें', mr: 'बोला' },
     2: { code: '02', en: 'RETRIEVE', hi: 'खोजें', mr: 'शोध' },
+    3: { code: '03', en: 'VERIFY', hi: 'सत्यापन', mr: 'पडताळणी' },
   },
   speak: {
     eyebrow: {
@@ -154,6 +156,62 @@ export const SCENE_CAPTIONS = {
       en: 'Hover or tap a source node to inspect sample date',
       hi: 'सैंपल तिथि देखने के लिए स्रोत चुनें',
       mr: 'नमुना तारीख पाहण्यासाठी स्रोत निवडा',
+    },
+  },
+  verify: {
+    eyebrow: {
+      en: 'Scene 03 · Verify',
+      hi: 'दृश्य 03 · सत्यापन',
+      mr: 'दृश्य 03 · पडताळणी',
+    },
+    title: {
+      en: 'Four mandatory gates before any answer is shown.',
+      hi: 'हर उत्तर से पहले चार अनिवार्य जांच द्वार।',
+      mr: 'प्रत्येक उत्तरापूर्वी चार अनिवार्य पडताळणी टप्पे.',
+    },
+    simulationBadge: {
+      en: 'Illustrative simulation',
+      hi: 'उदाहरण सिमुलेशन',
+      mr: 'उदाहरण सिम्युलेशन',
+    },
+    switchLabel: {
+      en: 'Simulate a problem',
+      hi: 'समस्या सिमुलेट करें',
+      mr: 'समस्या तपासून पहा',
+    },
+    modes: {
+      pass: { en: 'Normal', hi: 'सामान्य', mr: 'सामान्य' },
+      stale: { en: 'Stale', hi: 'पुराना (Stale)', mr: 'जुना (Stale)' },
+      conflict: { en: 'Conflict', hi: 'विरोधाभास', mr: 'विरोधाभास' },
+      unsupported: { en: 'Unsupported', hi: 'असमर्थित', mr: 'असमर्थित' },
+    },
+    gates: [
+      { id: 'claims', en: 'Claims backed?', hi: 'दावे प्रमाणित?', mr: 'दावे पुराव्यासह?' },
+      { id: 'fresh', en: 'Source fresh?', hi: 'स्रोत नया?', mr: 'स्रोत अद्ययावत?' },
+      { id: 'agree', en: 'Sources agree?', hi: 'स्रोत सहमत?', mr: 'स्रोत एकमत?' },
+      { id: 'conf', en: 'Confidence OK?', hi: 'विश्वास ठीक?', mr: 'खात्री पातळी ठीक?' },
+    ],
+    outcomes: {
+      pass: {
+        en: 'All 4 gates pass — packet exits with official citation & date.',
+        hi: 'सभी 4 द्वार पास — आधिकारिक संदर्भ व तिथि के साथ उत्तर निकलता है।',
+        mr: 'चारही टप्पे पास — अधिकृत संदर्भ व तारखेसह उत्तर बाहेर पडते.',
+      },
+      stale: {
+        en: 'Amber STALE tag raised at Gate 2 — user warned to verify latest circular.',
+        hi: 'द्वार 2 पर पीला STALE टैग — नवीनतम परिपत्र जांचने की चेतावनी।',
+        mr: 'टप्पा 2 वर पिवळा STALE टॅग — नवीनतम परिपत्रक तपासण्याचा इशारा.',
+      },
+      conflict: {
+        en: 'Packet splits at Gate 3 into INR 3 lakh RBI and INR 5 lakh PIB orbs — BOTH shown.',
+        hi: 'द्वार 3 पर पैकेट दो भागों में बंटता है: ₹3 लाख RBI और ₹5 लाख PIB — दोनों दिखाए जाते हैं।',
+        mr: 'टप्पा 3 वर पॅकेट दोन भागांत विभागते: ₹3 लाख RBI आणि ₹5 लाख PIB — दोन्ही दाखवले जातात.',
+      },
+      unsupported: {
+        en: 'Packet dissolves at Gate 1 — nothing passes. Escalated with a Case Packet.',
+        hi: 'द्वार 1 पर पैकेट समाप्त — कुछ भी आगे नहीं जाता। केस पैकेट बनता है।',
+        mr: 'टप्पा 1 वर पॅकेट थांबते व विरते — काहीही पुढे जात नाही. केस पॅकेट तयार होते.',
+      },
     },
   },
 };
