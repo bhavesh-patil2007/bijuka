@@ -46,8 +46,12 @@ const FLOATING_CITATIONS = [
     title: 'pmkisan.gov.in',
     date: '2020-03-29',
     badge: 'STALE',
-    note: 'e-KYC · Land Seeding · DBT',
-    pos: 'lg:top-6 lg:right-4',
+    note: {
+      en: 'e-KYC · Land Seeding · DBT',
+      hi: 'e-KYC · भूमि सीडिंग · DBT',
+      mr: 'e-KYC · जमीन नोंद · DBT',
+    },
+    pos: 'lg:top-6 lg:right-16',
     badgeClass: 'bg-[var(--accent-soft)] text-[var(--accent)] border-amber-400/50',
   },
   {
@@ -55,7 +59,11 @@ const FLOATING_CITATIONS = [
     title: 'RBI/2025-26/193 · PIB',
     date: '2026-03-11',
     badge: 'CON-001',
-    note: 'INR 3L vs INR 5L conflict shown',
+    note: {
+      en: 'INR 3L vs INR 5L conflict shown',
+      hi: '₹3 लाख बनाम ₹5 लाख विरोधाभास',
+      mr: '₹3 लाख विरुद्ध ₹5 लाख विरोधाभास',
+    },
     pos: 'lg:top-[44%] lg:-left-2',
     badgeClass: 'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-400/50',
   },
@@ -64,8 +72,12 @@ const FLOATING_CITATIONS = [
     title: 'pmfby.gov.in',
     date: '2024-11-06',
     badge: 'VERIFIED',
-    note: 'Report crop loss within 72h',
-    pos: 'lg:bottom-4 lg:right-6',
+    note: {
+      en: 'Report crop loss within 72h',
+      hi: '72 घंटे में फसल नुकसान की सूचना दें',
+      mr: '72 तासांत पीक नुकसानाची नोंद करा',
+    },
+    pos: 'lg:bottom-4 lg:right-16',
     badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-400/50',
   },
 ];
@@ -262,7 +274,17 @@ export function HeroSection() {
             className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--fg)] backdrop-blur-md transition-colors hover:border-[var(--primary)] sm:min-h-[36px] sm:px-3.5 sm:text-xs"
           >
             <ZapOff className="h-3.5 w-3.5 text-[var(--primary)]" />
-            {report?.tier === 'LITE' && report.overridden ? 'Enable 3D view' : 'Skip 3D / Lite mode'}
+            {report?.tier === 'LITE' && report.overridden
+              ? lang === 'hi'
+                ? '3D दृश्य चालू करें'
+                : lang === 'mr'
+                ? '3D दृश्य सुरू करा'
+                : 'Enable 3D view'
+              : lang === 'hi'
+              ? 'लाइट मोड (3D बंद)'
+              : lang === 'mr'
+              ? 'लाइट मोड (3D बंद)'
+              : 'Skip 3D / Lite mode'}
           </button>
         </div>
 
@@ -391,7 +413,7 @@ export function HeroSection() {
                 {UI_COPY.hero.badge[lang]}
               </div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.08] tracking-tight text-[var(--fg)] sm:text-5xl lg:text-6xl">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.18] tracking-tight text-[var(--fg)] sm:text-5xl lg:text-6xl">
                 {UI_COPY.hero.title[lang]}
               </h1>
 
@@ -404,7 +426,7 @@ export function HeroSection() {
                   href="/copilot"
                   className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)] sm:min-h-[52px] sm:px-6"
                 >
-                  Verify &amp; Ask
+                  {UI_COPY.actions.send[lang]}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 
@@ -421,12 +443,21 @@ export function HeroSection() {
                   onClick={() => scrollToScene(1)}
                   className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/92 px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[52px] sm:px-5"
                 >
-                  Scroll: Speak → Retrieve
+                  {lang === 'hi'
+                    ? 'स्क्रॉल: बोलें → खोजें'
+                    : lang === 'mr'
+                    ? 'स्क्रोल: बोला → शोध'
+                    : 'Scroll: Speak → Retrieve'}
                 </button>
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {['Official sources only', 'Abstain-first', 'Rules decide eligibility'].map((chip) => (
+                {(lang === 'hi'
+                  ? ['केवल आधिकारिक स्रोत', 'अस्वीकार-प्रथम', 'नियम पात्रता तय करते हैं']
+                  : lang === 'mr'
+                  ? ['केवळ अधिकृत स्रोत', 'प्रथम खात्री', 'नियमच पात्रता ठरवतात']
+                  : ['Official sources only', 'Abstain-first', 'Rules decide eligibility']
+                ).map((chip) => (
                   <span
                     key={chip}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-[11px] font-medium text-[var(--fg-muted)] backdrop-blur-md sm:text-xs"
@@ -483,9 +514,13 @@ export function HeroSection() {
                       {c.badge}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">{c.note}</p>
+                  <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">{c.note[lang]}</p>
                   <div className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
-                    Sample date: {c.date} (illustrative)
+                    {lang === 'hi'
+                      ? `उदाहरण तिथि: ${c.date}`
+                      : lang === 'mr'
+                      ? `नमुना तारीख: ${c.date}`
+                      : `Sample date: ${c.date} (illustrative)`}
                   </div>
                 </div>
               ))}
@@ -559,7 +594,7 @@ export function HeroSection() {
                 <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-4xl">
                   {SCENE_CAPTIONS.retrieve.title[lang]}
                 </h2>
-                <p className="mx-auto max-w-2xl text-xs leading-relaxed text-[var(--fg-muted)] sm:text-sm">
+                <p className="mx-auto max-w-2xl text-balance text-xs leading-relaxed text-[var(--fg-muted)] sm:text-sm">
                   {SCENE_CAPTIONS.retrieve.body[lang]}
                 </p>
               </div>
@@ -587,7 +622,7 @@ export function HeroSection() {
                           : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--primary)]'
                       }`}
                     >
-                      {node.label}
+                      {node.displayLabel?.[lang] ?? node.label}
                     </button>
                   );
                 })}
@@ -652,7 +687,7 @@ export function HeroSection() {
                 <div
                   role="radiogroup"
                   aria-label={SCENE_CAPTIONS.verify.switchLabel[lang]}
-                  className="flex flex-wrap gap-2"
+                  className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
                   onKeyDown={(e) => {
                     const order: VerifySimulation[] = ['pass', 'stale', 'conflict', 'unsupported'];
                     const i = order.indexOf(verifyMode);
@@ -719,7 +754,11 @@ export function HeroSection() {
                   {SCENE_CAPTIONS.outcome.eyebrow[lang]}
                 </span>
                 <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--fg-muted)]">
-                  Illustrative sample
+                  {lang === 'hi'
+                    ? 'उदाहरण सैंपल'
+                    : lang === 'mr'
+                    ? 'नमुना उदाहरण'
+                    : 'Illustrative sample'}
                 </span>
               </div>
 
@@ -755,13 +794,14 @@ export function HeroSection() {
                       pmfby.gov.in <ExternalLink className="h-2.5 w-2.5" />
                     </a>
                     <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-[var(--fg-muted)]">
-                      2024-11-06 · sample
+                      2024-11-06 · {lang === 'hi' ? 'उदाहरण' : lang === 'mr' ? 'नमुना' : 'sample'}
                     </span>
                   </div>
 
                   <div className="border-t border-[var(--border)] pt-2.5">
                     <div className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-[var(--fg-muted)]">
-                      <FileText className="h-3.5 w-3.5 text-[var(--primary)]" /> Documents
+                      <FileText className="h-3.5 w-3.5 text-[var(--primary)]" />{' '}
+                      {lang === 'hi' ? 'दस्तावेज़' : lang === 'mr' ? 'कागदपत्रे' : 'Documents'}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {SCENE_CAPTIONS.outcome.docs[lang].map((doc) => (
@@ -787,13 +827,28 @@ export function HeroSection() {
                   <div className="rounded-2xl border border-amber-400/60 bg-[var(--accent-soft)] p-3.5 space-y-1.5 text-xs">
                     <div className="flex items-center gap-2 font-bold text-amber-950 dark:text-amber-200">
                       <Box className="h-4 w-4 text-amber-600" />
-                      Case Packet · {SCENE_CAPTIONS.outcome.casePacket.scheme}
+                      {lang === 'hi' ? 'केस पैकेट' : lang === 'mr' ? 'केस पॅकेट' : 'Case Packet'} ·{' '}
+                      {SCENE_CAPTIONS.outcome.casePacket.scheme}
                     </div>
                     <p className="text-amber-900/90 dark:text-amber-100/90">
-                      <strong>Answers given:</strong> {SCENE_CAPTIONS.outcome.casePacket.answersGiven[lang]}
+                      <strong>
+                        {lang === 'hi'
+                          ? 'दिए गए उत्तर:'
+                          : lang === 'mr'
+                          ? 'दिलेली उत्तरे:'
+                          : 'Answers given:'}
+                      </strong>{' '}
+                      {SCENE_CAPTIONS.outcome.casePacket.answersGiven[lang]}
                     </p>
                     <p className="text-amber-900/90 dark:text-amber-100/90">
-                      <strong>Missing facts:</strong> {SCENE_CAPTIONS.outcome.casePacket.missingFacts[lang]}
+                      <strong>
+                        {lang === 'hi'
+                          ? 'अधूरी जानकारी:'
+                          : lang === 'mr'
+                          ? 'अपूर्ण माहिती:'
+                          : 'Missing facts:'}
+                      </strong>{' '}
+                      {SCENE_CAPTIONS.outcome.casePacket.missingFacts[lang]}
                     </p>
                   </div>
 
@@ -861,33 +916,46 @@ export function HeroSection() {
                     </div>
                   </div>
                   <span className="mt-2 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
-                    Illustrative · No LLM
+                    {lang === 'hi'
+                      ? 'उदाहरण · LLM नहीं'
+                      : lang === 'mr'
+                      ? 'उदाहरण · LLM नाही'
+                      : 'Illustrative · No LLM'}
                   </span>
                 </div>
 
                 {/* 3 Outputs */}
                 <div className="flex flex-col gap-2">
                   <span className="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3.5 py-2 text-center text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                    ELIGIBLE
+                    {UI_COPY.verdicts.ELIGIBLE[lang]}
                   </span>
                   <span className="rounded-xl border border-rose-500/50 bg-rose-500/10 px-3.5 py-2 text-center text-xs font-bold text-rose-800 dark:text-rose-300">
-                    NOT ELIGIBLE
+                    {UI_COPY.verdicts.NOT_ELIGIBLE[lang]}
                   </span>
                   <span className="rounded-xl border border-amber-500/50 bg-[var(--accent-soft)] px-3.5 py-2 text-center text-xs font-bold text-[var(--accent)]">
-                    ASK OFFICER
+                    {UI_COPY.verdicts.ASK_OFFICER[lang]}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
                 <span className="text-xs text-[var(--fg-muted)]">
-                  {SCENE_CAPTIONS.rules.preliminaryNote[lang]} — always verify on official portals.
+                  {lang === 'hi'
+                    ? `${SCENE_CAPTIONS.rules.preliminaryNote.hi} — हमेशा आधिकारिक पोर्टल पर पुष्टि करें।`
+                    : lang === 'mr'
+                    ? `${SCENE_CAPTIONS.rules.preliminaryNote.mr} — नेहमी अधिकृत पोर्टलवर खात्री करा.`
+                    : `${SCENE_CAPTIONS.rules.preliminaryNote.en} — always verify on official portals.`}
                 </span>
                 <Link
                   href="/eligibility"
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
                 >
-                  Open Eligibility Checker <ArrowRight className="h-3.5 w-3.5" />
+                  {lang === 'hi'
+                    ? 'पात्रता जांच खोलें'
+                    : lang === 'mr'
+                    ? 'पात्रता तपासणी उघडा'
+                    : 'Open Eligibility Checker'}{' '}
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -943,17 +1011,17 @@ export function HeroSection() {
                   href="/copilot"
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--primary)] px-6 text-sm font-bold text-[var(--primary-ink)] shadow-md hover:bg-[var(--primary-hover)]"
                 >
-                  Verify &amp; Ask <ArrowRight className="h-4 w-4" />
+                  {UI_COPY.actions.send[lang]} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border)] pt-4">
                 {[
-                  { href: '/copilot', label: 'Copilot' },
-                  { href: '/eligibility', label: 'Eligibility' },
-                  { href: '/weather', label: 'Weather' },
-                  { href: '/cases', label: 'Cases' },
-                  { href: '/eval', label: 'Trust Lab' },
+                  { href: '/copilot', label: UI_COPY.nav.copilot[lang] },
+                  { href: '/eligibility', label: UI_COPY.nav.eligibility[lang] },
+                  { href: '/weather', label: UI_COPY.nav.weather[lang] },
+                  { href: '/cases', label: UI_COPY.nav.cases[lang] },
+                  { href: '/eval', label: UI_COPY.nav.eval[lang] },
                 ].map((lnk) => (
                   <Link
                     key={lnk.href}

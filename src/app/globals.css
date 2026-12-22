@@ -74,10 +74,17 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Devanagari legibility guard */
+/* Devanagari legibility guard: ensure upper/lower matras never clip on wrapped headings or pills */
 :lang(hi),
 :lang(mr) {
   line-height: 1.65;
+}
+
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(mr) h1,
+:lang(mr) h2 {
+  line-height: 1.32;
 }
 
 /* Subtle field-line topographic pattern */

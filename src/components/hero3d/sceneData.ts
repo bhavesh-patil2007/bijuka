@@ -6,6 +6,7 @@ export type VerifySimulation = 'pass' | 'stale' | 'conflict' | 'unsupported';
 export interface SourceNodeDef {
   id: string;
   label: string;
+  displayLabel?: Record<Language, string>;
   fullName: Record<Language, string>;
   sampleDate: string;
   sampleLabel: Record<Language, string>;
@@ -86,6 +87,11 @@ export const SOURCE_NODES: SourceNodeDef[] = [
   {
     id: 'portals',
     label: 'Scheme portals',
+    displayLabel: {
+      en: 'Scheme portals',
+      hi: 'योजना पोर्टल',
+      mr: 'योजना पोर्टल',
+    },
     fullName: {
       en: 'Official Scheme Portals',
       hi: 'आधिकारिक योजना पोर्टल',
@@ -184,9 +190,25 @@ export const SCENE_CAPTIONS = {
     },
     modes: {
       pass: { en: 'Normal', hi: 'सामान्य', mr: 'सामान्य' },
-      stale: { en: 'Stale', hi: 'पुराना (Stale)', mr: 'जुना (Stale)' },
+      stale: { en: 'Stale', hi: 'पुराना', mr: 'जुना' },
       conflict: { en: 'Conflict', hi: 'विरोधाभास', mr: 'विरोधाभास' },
       unsupported: { en: 'Unsupported', hi: 'असमर्थित', mr: 'असमर्थित' },
+    },
+    conflictOrbs: {
+      rbi: { en: 'INR 3 lakh · RBI', hi: '₹3 लाख · RBI', mr: '₹3 लाख · RBI' },
+      pib: { en: 'INR 5 lakh · PIB', hi: '₹5 लाख · PIB', mr: '₹5 लाख · PIB' },
+    },
+    banners: {
+      stale: {
+        en: 'STALE · 2020-03-29 (verify latest circular)',
+        hi: 'पुराना · 2020-03-29 (नवीनतम परिपत्र जांचें)',
+        mr: 'जुना · 2020-03-29 (नवीनतम परिपत्रक तपासा)',
+      },
+      unsupported: {
+        en: 'Packet dissolved — nothing passes → Case Packet',
+        hi: 'पैकेट समाप्त — कुछ आगे नहीं जाता → केस पैकेट',
+        mr: 'पॅकेट थांबले — काहीही पुढे जात नाही → केस पॅकेट',
+      },
     },
     gates: [
       { id: 'claims', en: 'Claims backed?', hi: 'दावे प्रमाणित?', mr: 'दावे पुराव्यासह?' },
@@ -309,8 +331,8 @@ export const SCENE_CAPTIONS = {
     },
     badge: {
       en: 'Targets',
-      hi: 'लक्ष्य (Targets)',
-      mr: 'उद्दिष्टे (Targets)',
+      hi: 'लक्ष्य',
+      mr: 'उद्दिष्टे',
     },
     monoliths: [
       {
@@ -323,7 +345,7 @@ export const SCENE_CAPTIONS = {
       },
       {
         value: '3',
-        label: { en: 'Prototype languages', hi: 'प्रोटोटाइप भाषाएं', mr: 'भाषा (EN/HI/MR)' },
+        label: { en: 'Prototype languages', hi: 'प्रोटोटाइप भाषाएं', mr: 'प्रोटोटाइप भाषा' },
       },
       {
         value: '150',

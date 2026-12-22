@@ -90,12 +90,12 @@ export function VerifyDiagram2D({ mode, lang, lite = false }: VerifyDiagram2DPro
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-orange-400/50 bg-orange-500/10 p-3 sm:flex-row sm:gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-orange-900 dark:text-orange-200 shadow-sm whitespace-nowrap">
             <span className="h-2.5 w-2.5 rounded-full bg-orange-500 animate-pulse" />
-            INR 3 lakh · RBI
+            {SCENE_CAPTIONS.verify.conflictOrbs.rbi[lang]}
           </span>
           <span className="text-xs font-bold text-orange-700 dark:text-orange-300 leading-none">⇄</span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:text-amber-200 shadow-sm whitespace-nowrap">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
-            INR 5 lakh · PIB
+            {SCENE_CAPTIONS.verify.conflictOrbs.pib[lang]}
           </span>
         </div>
       )}
@@ -103,14 +103,14 @@ export function VerifyDiagram2D({ mode, lang, lite = false }: VerifyDiagram2DPro
       {mode === 'stale' && (
         <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/60 bg-[var(--accent-soft)] px-3 py-2 text-xs font-bold text-[var(--accent)]">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>STALE · 2020-03-29 (verify latest circular)</span>
+          <span>{SCENE_CAPTIONS.verify.banners.stale[lang]}</span>
         </div>
       )}
 
       {mode === 'unsupported' && (
         <div className="flex items-center justify-center gap-2 rounded-xl border border-rose-400/60 bg-[var(--danger-soft)] px-3 py-2 text-xs font-bold text-[var(--danger)]">
           <XCircle className="h-4 w-4 shrink-0" />
-          <span>Packet dissolved — nothing passes → Case Packet</span>
+          <span>{SCENE_CAPTIONS.verify.banners.unsupported[lang]}</span>
         </div>
       )}
 
