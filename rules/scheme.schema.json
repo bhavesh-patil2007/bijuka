@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bijuka Scheme Rule Schema",
+  "type": "object",
+  "required": ["scheme_id", "version", "questions", "clauses", "documents", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "scheme_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "text_en", "text_hi", "text_mr", "type", "options"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "text_en": { "type": "string", "minLength": 1 },
+          "text_hi": { "type": "string", "minLength": 1 },
+          "text_mr": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "enum": ["boolean", "select", "tristate"] },
+          "options": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "clauses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "condition", "outcome", "source_id", "source_section", "verify"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "condition": { "type": "string", "minLength": 1 },
+          "outcome": { "type": "string", "enum": ["ELIGIBLE", "NOT_ELIGIBLE", "ASK_OFFICER"] },
+          "source_id": { "type": "string", "minLength": 1 },
+          "source_section": { "type": "string", "minLength": 1 },
+          "verify": { "type": "boolean" }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "required_if", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "required_if": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["order", "text", "where"],
+        "additionalProperties": false,
+        "properties": {
+          "order": { "type": "integer", "minimum": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "where": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

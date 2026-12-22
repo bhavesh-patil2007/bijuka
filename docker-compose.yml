@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: bijuka-db
+    environment:
+      POSTGRES_DB: bijuka
+      POSTGRES_USER: bijuka
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bijuka -d bijuka"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bijuka-backend
+    environment:
+      DATABASE_URL: postgresql://bijuka:${POSTGRES_PASSWORD:-change_me_local_only}@db:5432/bijuka
+      RULES_DIR: /app/rules
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
+      BHASHINI_API_KEY: ${BHASHINI_API_KEY:-}
+      BHASHINI_PIPELINE_ID: ${BHASHINI_PIPELINE_ID:-}
+      INDICTRANS2_ENDPOINT: ${INDICTRANS2_ENDPOINT:-}
+      IMD_API_URL: ${IMD_API_URL:-}
+      IMD_API_KEY: ${IMD_API_KEY:-}
+      STALE_THRESHOLD_DAYS: ${STALE_THRESHOLD_DAYS:-365}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.55}
+      ASR_CONFIDENCE_THRESHOLD: ${ASR_CONFIDENCE_THRESHOLD:-0.65}
+      VOICE_RETENTION_ENABLED: ${VOICE_RETENTION_ENABLED:-false}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-hash}
+      RERANKER_BACKEND: ${RERANKER_BACKEND:-lexical}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./rules:/app/rules:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bijuka-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
