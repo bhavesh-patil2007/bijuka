@@ -286,9 +286,14 @@ export interface PipelineResponse {
   escalationReason?: string;
 }
 
-export function retrieveAndVerify(query: string, lang: Language): PipelineResponse {
+export function retrieveAndVerify(
+  query: string,
+  lang: Language,
+  sourceItems: KBItem[] = KB_ITEMS
+): PipelineResponse {
   const intent = classifyIntent(query);
-  const ranked = KB_ITEMS.map((item) => ({ item, score: scoreItem(item, query) }))
+  const ranked = sourceItems
+    .map((item) => ({ item, score: scoreItem(item, query) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
 

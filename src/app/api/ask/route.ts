@@ -1,14 +1,50 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { classifyIntent, retrieveAndVerify } from '@/lib/kb';
+import { classifyIntent, KB_ITEMS, retrieveAndVerify, type KBItem } from '@/lib/kb';
 import { DISTRICTS, fetchLiveWeatherAdvisory } from '@/lib/weather';
 import { createClient } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 const askSchema = z.object({
   question: z.string().trim().min(2).max(600),
   language: z.enum(['en', 'hi', 'mr']).default('en'),
   districtId: z.string().optional().default('pune'),
 });
+
+async function loadKbFromSupabase(): Promise<KBItem[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('kb_items')
+      .select(
+        'id, intent, scheme_id, keywords, title, answer, steps, documents, authority, source_title, source_url, last_updated, stale_threshold_days, conflict_with'
+      );
+
+    if (error || !data || data.length === 0) {
+      return KB_ITEMS;
+    }
+
+    return data.map((row) => ({
+      id: row.id,
+      intent: row.intent,
+      schemeId: row.scheme_id || undefined,
+      keywords: row.keywords || [],
+      title: row.title,
+      answer: row.answer,
+      steps: row.steps || [],
+      documents: row.documents || [],
+      authority: row.authority,
+      sourceTitle: row.source_title,
+      sourceUrl: row.source_url,
+      lastUpdated: row.last_updated,
+      staleThresholdDays: row.stale_threshold_days ?? 365,
+      conflictWith: row.conflict_with || undefined,
+    })) as KBItem[];
+  } catch {
+    return KB_ITEMS;
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -86,7 +122,8 @@ export async function POST(req: Request) {
         ],
       };
     } else {
-      result = retrieveAndVerify(question, language);
+      const kbItems = await loadKbFromSupabase();
+      result = retrieveAndVerify(question, language, kbItems);
     }
 
     // Best-effort log to Supabase when authenticated
@@ -109,7 +146,7 @@ export async function POST(req: Request) {
         });
       }
     } catch {
-      // Do not block verified answer delivery if logging fails
+      // Non-fatal logging failure
     }
 
     return NextResponse.json(result);
