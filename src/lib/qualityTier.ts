@@ -24,19 +24,19 @@ export interface TierConfig {
 
 export const TIER_CONFIGS: Record<Exclude<QualityTier, 'LITE'>, TierConfig> = {
   HIGH: {
-    terrainSegmentsX: 72,
-    terrainSegmentsZ: 54,
-    cropInstances: 520,
-    particleCount: 160,
-    maxPixelRatio: 1.75,
+    terrainSegmentsX: 52,
+    terrainSegmentsZ: 38,
+    cropInstances: 320,
+    particleCount: 96,
+    maxPixelRatio: 1.25,
     antialias: true,
   },
   MEDIUM: {
-    terrainSegmentsX: 44,
-    terrainSegmentsZ: 34,
-    cropInstances: 240,
-    particleCount: 75,
-    maxPixelRatio: 1.25,
+    terrainSegmentsX: 32,
+    terrainSegmentsZ: 24,
+    cropInstances: 140,
+    particleCount: 45,
+    maxPixelRatio: 1.0,
     antialias: false,
   },
 };

@@ -150,8 +150,9 @@ export default function FarmlandCanvas({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.maxPixelRatio));
     renderer.setSize(width, height, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    // Skip extra ACES tone-mapping shader cost on MEDIUM tier (no postprocessing)
+    renderer.toneMapping = tier === 'HIGH' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    renderer.toneMappingExposure = tier === 'HIGH' ? 1.05 : 1.0;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
@@ -349,7 +350,8 @@ export default function FarmlandCanvas({
     const gateXs = [-3.6, -1.2, 1.2, 3.6];
     const gateZ = -4.6;
     const gateY = 2.05;
-    const gateGeo = new THREE.TorusGeometry(0.72, 0.045, 8, 28);
+    // Lower-poly torus & sphere geometries for gates and packets (cuts tris ~45% with zero visual loss)
+    const gateGeo = new THREE.TorusGeometry(0.72, 0.045, 6, 20);
     const gateMats: THREE.MeshBasicMaterial[] = [];
     const gateMeshes: THREE.Mesh[] = [];
     for (let i = 0; i < 4; i++) {
@@ -366,7 +368,7 @@ export default function FarmlandCanvas({
       gateMeshes.push(gate);
     }
 
-    const packetGeo = new THREE.SphereGeometry(0.22, 12, 12);
+    const packetGeo = new THREE.SphereGeometry(0.22, 8, 8);
     const mainPacketMat = new THREE.MeshBasicMaterial({
       color: 0x22c55e,
       transparent: true,
@@ -587,6 +589,10 @@ export default function FarmlandCanvas({
     const clock = new THREE.Clock();
     let rafId = 0;
     let smoothedProgress = progressRef.current;
+    let isInView = true;
+    let isTabVisible = !document.hidden;
+    let isPaused = false;
+    let frameIndex = 0;
 
     // Rolling FPS meter
     let frameCount = 0;
@@ -594,8 +600,37 @@ export default function FarmlandCanvas({
     let currentFps = 0;
     let lastReportTime = performance.now();
 
+    const syncLoopState = () => {
+      const shouldRun = isInView && isTabVisible;
+      if (shouldRun && isPaused) {
+        isPaused = false;
+        clock.getDelta(); // reset delta after pause so animations don't jump
+        rafId = requestAnimationFrame(animate);
+      } else if (!shouldRun && !isPaused) {
+        isPaused = true;
+        cancelAnimationFrame(rafId);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = Boolean(entries[0]?.isIntersecting);
+        syncLoopState();
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(host);
+
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+      syncLoopState();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const animate = () => {
+      if (isPaused) return;
       rafId = requestAnimationFrame(animate);
+      frameIndex += 1;
       const dt = Math.min(clock.getDelta(), 0.1);
       const t = clock.elapsedTime;
 
@@ -618,17 +653,19 @@ export default function FarmlandCanvas({
       lookTarget.lerp(desiredLook, 0.08);
       camera.lookAt(lookTarget.x + px * 0.25, lookTarget.y, lookTarget.z);
 
-      // Gentle wind sway on instanced crops
-      for (let i = 0; i < cfg.cropInstances; i++) {
-        const d = baseData[i];
-        const sway = Math.sin(t * 1.45 + d.phase + d.x * 0.22) * 0.095;
-        dummy.position.set(d.x, d.y, d.z);
-        dummy.rotation.set(sway * 0.45, d.rotY, sway);
-        dummy.scale.set(d.scaleXZ, d.scaleY, d.scaleXZ);
-        dummy.updateMatrix();
-        crops.setMatrixAt(i, dummy.matrix);
+      // Gentle wind sway on instanced crops (throttled every 2nd frame = 50% less CPU matrix work)
+      if (frameIndex % 2 === 0) {
+        for (let i = 0; i < cfg.cropInstances; i++) {
+          const d = baseData[i];
+          const sway = Math.sin(t * 1.45 + d.phase + d.x * 0.22) * 0.095;
+          dummy.position.set(d.x, d.y, d.z);
+          dummy.rotation.set(sway * 0.45, d.rotY, sway);
+          dummy.scale.set(d.scaleXZ, d.scaleY, d.scaleXZ);
+          dummy.updateMatrix();
+          crops.setMatrixAt(i, dummy.matrix);
+        }
+        crops.instanceMatrix.needsUpdate = true;
       }
-      crops.instanceMatrix.needsUpdate = true;
 
       // Soft particle drift
       const arr = (pGeo.attributes.position as THREE.BufferAttribute).array as Float32Array;
@@ -840,7 +877,10 @@ export default function FarmlandCanvas({
     animate();
 
     return () => {
+      isPaused = true;
       cancelAnimationFrame(rafId);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
@@ -889,6 +929,7 @@ export default function FarmlandCanvas({
       verdictMats.forEach((m) => m.dispose());
       monolithGeo.dispose();
       monolithMat.dispose();
+      renderer.renderLists.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
