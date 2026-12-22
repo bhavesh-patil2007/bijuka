@@ -3,61 +3,104 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f6f8f4;
-  --bg-subtle: #edf2ea;
+  --bg: #faf8f2;
+  --bg-subtle: #f3f0e6;
   --surface: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --surface-muted: #eef3ea;
-  --border: #d5e0d0;
-  --border-strong: #b6c8af;
-  --fg: #102016;
-  --fg-muted: #465a4c;
-  --fg-subtle: #5f7365;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-muted: #f1eee4;
+  --border: #e4dfd1;
+  --border-strong: #cfc8b4;
+  --fg: #12231a;
+  --fg-muted: #4a5a4f;
+  --fg-subtle: #5e6d62;
   --primary: #166534;
   --primary-hover: #14532d;
-  --primary-soft: #e6f2e2;
+  --primary-soft: #e7f1e6;
   --primary-ink: #ffffff;
   --accent: #b45309;
-  --accent-soft: #fef3c7;
-  --accent-gold: #ca8a04;
-  --lime-soft: #ecfccb;
+  --accent-soft: #fdf0d5;
+  --accent-gold: #a87b16;
+  --gold: #c9a24a;
+  --gold-soft: #f6ecd2;
+  --gold-ink: #6b4e0c;
+  --lime-soft: #ecf3df;
   --danger: #b91c1c;
-  --danger-soft: #fef2f2;
+  --danger-soft: #fdecec;
   --radius-card: 1.5rem;
-  --shadow-soft: 0 8px 30px -12px rgba(16, 32, 22, 0.12);
-  --shadow-lift: 0 18px 44px -18px rgba(22, 101, 52, 0.22);
+  --shadow-soft: 0 1px 2px rgba(18, 35, 26, 0.04), 0 8px 24px -12px rgba(18, 35, 26, 0.12);
+  --shadow-lift: 0 1px 2px rgba(18, 35, 26, 0.05), 0 12px 28px -14px rgba(22, 101, 52, 0.2),
+    0 32px 64px -32px rgba(18, 35, 26, 0.22);
+  --grain-opacity: 0.045;
 }
 
 .dark {
   --bg: #07130c;
-  --bg-subtle: #0c1d13;
-  --surface: #0e2116;
-  --surface-glass: rgba(14, 33, 22, 0.78);
-  --surface-muted: #132a1c;
-  --border: #1e3d2b;
-  --border-strong: #2b543c;
-  --fg: #ebf5ed;
-  --fg-muted: #adc6b3;
-  --fg-subtle: #82a089;
-  --primary: #22c55e;
-  --primary-hover: #16a34a;
-  --primary-soft: rgba(34, 197, 94, 0.14);
-  --primary-ink: #05120a;
+  --bg-subtle: #0a1a10;
+  --surface: #0d1f15;
+  --surface-glass: rgba(16, 36, 24, 0.55);
+  --surface-muted: #11261a;
+  --border: rgba(214, 236, 220, 0.1);
+  --border-strong: rgba(214, 236, 220, 0.2);
+  --fg: #ecf3ed;
+  --fg-muted: #a9bdae;
+  --fg-subtle: #8aa190;
+  --primary: #4ade80;
+  --primary-hover: #22c55e;
+  --primary-soft: rgba(74, 222, 128, 0.12);
+  --primary-ink: #052010;
   --accent: #f59e0b;
   --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-gold: #eab308;
-  --lime-soft: rgba(163, 230, 53, 0.12);
+  --accent-gold: #e3c06c;
+  --gold: #e3c06c;
+  --gold-soft: rgba(227, 192, 108, 0.12);
+  --gold-ink: #f1d99c;
+  --lime-soft: rgba(163, 230, 53, 0.1);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);
-  --shadow-soft: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
-  --shadow-lift: 0 20px 50px -16px rgba(0, 0, 0, 0.65);
+  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.8);
+  --grain-opacity: 0.06;
 }
 
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
+  --color-warn: var(--accent);
+  --color-warn-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --color-wheat: #e3c06c;
+  --color-forest-50: #f0f7ef;
+  --color-forest-100: #dcecd9;
+  --color-forest-200: #b9d9b4;
+  --color-forest-300: #8bbf86;
+  --color-forest-400: #5a9e5a;
+  --color-forest-500: #2f7f40;
+  --color-forest-600: #166534;
+  --color-forest-700: #13542c;
+  --color-forest-800: #114425;
+  --color-forest-900: #0d321c;
+  --color-forest-950: #07130c;
+
+  --radius-card: 1.5rem;
+  --radius-panel: 1.75rem;
+
   --font-sans: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-fraunces), var(--font-devanagari), Georgia, serif;
+  --font-serif: var(--font-fraunces), var(--font-devanagari), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -72,62 +115,88 @@ body {
   font-family: var(--font-jakarta), var(--font-devanagari), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
+  line-height: 1.6;
 }
 
-/* Devanagari legibility guard */
+/* Subtle film grain across the whole page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+
+.dark body::before {
+  mix-blend-mode: screen;
+}
+
+/* Devanagari legibility guard: never clip matras */
 :lang(hi),
-:lang(mr) {
-  line-height: 1.65;
+:lang(mr),
+.deva {
+  line-height: 1.7;
+  font-family: var(--font-devanagari), var(--font-jakarta), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
 }
 
 /* Subtle field-line topographic pattern */
 .bg-topo {
   background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(22, 101, 52, 0.11), transparent 65%),
-    repeating-linear-gradient(
-      -12deg,
-      transparent 0px,
-      transparent 44px,
-      rgba(22, 101, 52, 0.03) 44px,
-      rgba(22, 101, 52, 0.03) 45px
-    );
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(22, 101, 52, 0.09), transparent 65%),
+    repeating-linear-gradient(-12deg, transparent 0px, transparent 44px, rgba(22, 101, 52, 0.03) 44px, rgba(22, 101, 52, 0.03) 45px);
 }
 
 .dark .bg-topo {
   background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(34, 197, 94, 0.12), transparent 65%),
-    repeating-linear-gradient(
-      -12deg,
-      transparent 0px,
-      transparent 44px,
-      rgba(34, 197, 94, 0.04) 44px,
-      rgba(34, 197, 94, 0.04) 45px
-    );
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(74, 222, 128, 0.1), transparent 65%),
+    repeating-linear-gradient(-12deg, transparent 0px, transparent 44px, rgba(74, 222, 128, 0.035) 44px, rgba(74, 222, 128, 0.035) 45px);
 }
 
-/* Subtle animated aurora mesh (gated via reduced-motion) */
+/* Furrow lines: evokes ploughed field rows */
+.bg-furrows {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 27px,
+    color-mix(in oklab, var(--primary) 9%, transparent) 27px,
+    color-mix(in oklab, var(--primary) 9%, transparent) 28px
+  );
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Hero aurora mesh */
 @keyframes auroraDrift {
-  0% { transform: translate3d(-4%, -2%, 0) scale(1); }
-  50% { transform: translate3d(4%, 3%, 0) scale(1.06); }
-  100% { transform: translate3d(-4%, -2%, 0) scale(1); }
+  0% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3%, 2%, 0) rotate(6deg) scale(1.05); }
+  100% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
 }
 
-.aurora-blob {
-  animation: auroraDrift 18s ease-in-out infinite;
+.aurora-blob,
+.aurora-mesh {
+  animation: auroraDrift 26s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   will-change: transform;
 }
 
+.aurora-mesh {
+  background:
+    radial-gradient(40% 55% at 18% 30%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 82% 18%, color-mix(in oklab, var(--gold) 30%, transparent), transparent 70%),
+    radial-gradient(45% 50% at 60% 85%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%);
+  filter: blur(20px);
+}
+
 @keyframes blurReveal {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
+  from { opacity: 0; filter: blur(8px); transform: translateY(12px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
 }
 
 .reveal-blur {
@@ -135,18 +204,30 @@ body {
 }
 
 @keyframes micPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
-  50% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent); }
+  50% { box-shadow: 0 0 0 16px color-mix(in oklab, var(--primary) 0%, transparent); }
 }
 
-.mic-listening {
-  animation: micPulse 1.5s ease-out infinite;
+.mic-listening,
+.mic-pulse {
+  animation: micPulse 1.8s ease-out infinite;
+}
+
+@keyframes flowDash {
+  to { stroke-dashoffset: -24; }
+}
+
+.flow-dash {
+  animation: flowDash 1.6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .aurora-blob,
+  .aurora-mesh,
   .reveal-blur,
-  .mic-listening {
+  .mic-listening,
+  .mic-pulse,
+  .flow-dash {
     animation: none !important;
   }
   html {
@@ -157,14 +238,28 @@ body {
 /* High-contrast focus ring */
 *:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  border-radius: 10px;
 }
 
 /* Glass surface utility */
 .glass-card {
   background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
+}
+
+/* Default card surface: white in light, glass in dark */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.dark .surface-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }

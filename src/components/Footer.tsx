@@ -1,57 +1,55 @@
 'use client';
 
 import Link from 'next/link';
-import { Sprout } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { useApp } from './AppProvider';
-import { LANGUAGE_LABELS, UI_COPY, type Language } from '@/lib/i18n';
+import { LanguageSwitcher } from './Navbar';
+import { Logo } from './shared/logo';
+import { UI_COPY } from '@/lib/i18n';
+import { FOOTER, NAV_LINKS } from '@/lib/landing-content';
 
 export function Footer() {
-  const { lang, setLang } = useApp();
-  const langs: Language[] = ['en', 'hi', 'mr'];
+  const { lang } = useApp();
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface-muted)] py-10 text-sm text-[var(--fg-muted)]">
-      <div className="mx-auto max-w-[1200px] px-4 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] text-[var(--primary-ink)]">
-              <Sprout className="h-4 w-4" />
-            </div>
-            <span className="font-bold text-[var(--fg)]">Bijuka</span>
+    <footer className="border-t border-line bg-surface-muted text-sm text-muted">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-14 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="flex flex-col gap-4 md:col-span-5">
+            <Logo />
+            <p className="max-w-sm leading-relaxed">{UI_COPY.brandTagline[lang]}</p>
+            <LanguageSwitcher />
           </div>
-
-          <div className="flex flex-wrap items-center gap-5 text-xs font-medium">
-            <Link href="/copilot" className="hover:text-[var(--primary)]">{UI_COPY.nav.copilot[lang]}</Link>
-            <Link href="/eligibility" className="hover:text-[var(--primary)]">{UI_COPY.nav.eligibility[lang]}</Link>
-            <Link href="/weather" className="hover:text-[var(--primary)]">{UI_COPY.nav.weather[lang]}</Link>
-            <Link href="/cases" className="hover:text-[var(--primary)]">{UI_COPY.nav.cases[lang]}</Link>
-            <Link href="/eval" className="hover:text-[var(--primary)]">{UI_COPY.nav.eval[lang]}</Link>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5">
-            {langs.map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                className={`rounded-md px-2 py-1 text-xs font-semibold ${
-                  lang === l ? 'bg-[var(--primary)] text-[var(--primary-ink)]' : 'text-[var(--fg-muted)]'
-                }`}
+          <nav className="flex flex-col gap-3 md:col-span-3" aria-label="Footer">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">{FOOTER.product}</span>
+            {NAV_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="w-fit py-1 transition-colors hover:text-primary">
+                {UI_COPY.nav[l.key][lang]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3 md:col-span-4">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">Official portals</span>
+            {FOOTER.officialPortals.map((p) => (
+              <a
+                key={p.href}
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-fit py-1 transition-colors hover:text-primary"
               >
-                {LANGUAGE_LABELS[l].short}
-              </button>
+                {p.label}
+              </a>
             ))}
           </div>
         </div>
 
-        <div className="border-t border-[var(--border)] pt-5 text-center text-xs space-y-1.5">
-          <p className="font-semibold text-[var(--fg)]">
-            Bijuka - Team Ai_larpers (ID 257) - AG-07 - TechFiesta&apos;27, SCTR&apos;s PICT Pune
-          </p>
-          <p className="text-[var(--fg-muted)] max-w-3xl mx-auto">
-            Preliminary guidance only - not a final government decision. Always verify and apply on official portals (pmkisan.gov.in, pmfby.gov.in, rbi.org.in).
-          </p>
+        <div className="flex items-start gap-3 rounded-3xl border border-warn/30 bg-warn-soft p-4 text-foreground">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warn" aria-hidden="true" />
+          <p className="leading-relaxed">{FOOTER.disclaimer}</p>
         </div>
+
+        <p className="border-t border-line pt-6 text-xs">{FOOTER.credit}</p>
       </div>
     </footer>
   );
