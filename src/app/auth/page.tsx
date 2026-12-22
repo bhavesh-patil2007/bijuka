@@ -84,7 +84,8 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-[#d5e0d0] bg-white shadow-sm md:grid-cols-5">
+    <div className="mx-auto my-10 max-w-4xl px-4">
+    <div className="grid overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-soft)] md:grid-cols-5">
       {/* Left panel */}
       <div className="flex flex-col justify-between bg-[#166534] p-8 text-white md:col-span-2">
         <div className="space-y-4">
@@ -272,6 +273,7 @@ export default function AuthPage() {
           </button>
         </form>
       </div>
+    </div>
     </div>
   );
 }
