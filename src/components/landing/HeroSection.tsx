@@ -84,6 +84,11 @@ export function HeroSection() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSourceId, setActiveSourceId] = useState<string>(SOURCE_NODES[0].id);
   const [verifyMode, setVerifyMode] = useState<VerifySimulation>('pass');
+  const [showLiteSuggestion, setShowLiteSuggestion] = useState(false);
+  const [dismissedLiteSuggestion, setDismissedLiteSuggestion] = useState(false);
+  const lowFpsSinceRef = useRef<number | null>(null);
+  const dismissedLiteRef = useRef(false);
+  dismissedLiteRef.current = dismissedLiteSuggestion;
 
   const setSimMode = (next: VerifySimulation) => {
     verifyModeRef.current = next;
@@ -92,6 +97,14 @@ export function HeroSection() {
 
   useEffect(() => {
     setReport(detectQualityTier());
+  }, []);
+
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) lowFpsSinceRef.current = null;
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
   // Scroll-scrubbed progress (0 -> 1 across the 3-scene stage)
@@ -153,11 +166,28 @@ export function HeroSection() {
     window.scrollTo({ top, behavior: 'smooth' });
   };
 
+  const handleStats = useCallback((nextStats: Scene3DStats) => {
+    setStats(nextStats);
+    if (dismissedLiteRef.current) return;
+    if (nextStats.fps > 0 && nextStats.fps < 30) {
+      if (lowFpsSinceRef.current === null) {
+        lowFpsSinceRef.current = performance.now();
+      } else if (performance.now() - lowFpsSinceRef.current >= 3000) {
+        setShowLiteSuggestion(true);
+      }
+    } else if (nextStats.fps >= 30) {
+      lowFpsSinceRef.current = null;
+    }
+  }, []);
+
   const handleToggleLite = () => {
     if (!report) return;
+    lowFpsSinceRef.current = null;
+    setShowLiteSuggestion(false);
     if (report.tier === 'LITE' && report.overridden) {
       window.localStorage.removeItem(TIER_STORAGE_KEY);
       setContextLost(false);
+      setDismissedLiteSuggestion(false);
       setReport(detectQualityTier());
     } else {
       window.localStorage.setItem(TIER_STORAGE_KEY, 'LITE');
@@ -174,6 +204,8 @@ export function HeroSection() {
   const handleContextLost = useCallback(() => {
     setContextLost(true);
     setStats(null);
+    setShowLiteSuggestion(false);
+    lowFpsSinceRef.current = null;
   }, []);
 
   const use3D = report && report.tier !== 'LITE' && !contextLost;
@@ -197,7 +229,7 @@ export function HeroSection() {
             dark={theme === 'dark'}
             progressRef={progressRef}
             verifyModeRef={verifyModeRef}
-            onStats={setStats}
+            onStats={handleStats}
             onContextLost={handleContextLost}
           />
         ) : (
@@ -233,6 +265,44 @@ export function HeroSection() {
             {report?.tier === 'LITE' && report.overridden ? 'Enable 3D view' : 'Skip 3D / Lite mode'}
           </button>
         </div>
+
+        {/* Low-FPS suggestion banner (shown if FPS stays < 30 for 3 consecutive seconds) */}
+        {showLiteSuggestion && use3D && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="low-fps-banner"
+            className="relative z-40 mx-auto mt-2 flex max-w-[640px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/70 bg-[var(--surface)]/96 px-3.5 py-2.5 text-xs shadow-md backdrop-blur-md"
+          >
+            <div className="flex items-center gap-2 text-[var(--fg)]">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                3D frame rate is below 30 fps{stats ? ` (${stats.fps} fps)` : ''}.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleLite}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1 text-[11px] font-bold text-[var(--primary-ink)] transition-colors hover:bg-[var(--primary-hover)]"
+              >
+                <ZapOff className="h-3.5 w-3.5" />
+                Switch to Lite mode
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDismissedLiteSuggestion(true);
+                  setShowLiteSuggestion(false);
+                  lowFpsSinceRef.current = null;
+                }}
+                className="inline-flex min-h-[32px] items-center rounded-xl border border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-semibold text-[var(--fg-muted)] hover:border-[var(--primary)] hover:text-[var(--fg)]"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Side Progress Rail (00 HERO · 01 SPEAK · 02 RETRIEVE) */}
         <aside

@@ -155,7 +155,7 @@ export function detectQualityTier(): QualityReport {
     };
   }
 
-  if (deviceMemory !== null && deviceMemory <= 2) {
+  if (deviceMemory !== null && deviceMemory <= 4) {
     reasons.push(`low-memory:${deviceMemory}gb`);
     return {
       tier: 'LITE',
@@ -169,26 +169,47 @@ export function detectQualityTier(): QualityReport {
     };
   }
 
+  if (hardwareConcurrency !== null && hardwareConcurrency <= 4) {
+    reasons.push(`low-cpu:${hardwareConcurrency}cores`);
+    return {
+      tier: 'LITE',
+      reasons,
+      saveData,
+      reducedMotion,
+      deviceMemory,
+      hardwareConcurrency,
+      webglSupported: true,
+      overridden: false,
+    };
+  }
+
+  const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const isSmallScreen = window.innerWidth < 1024;
+  const isPhoneViewport = window.innerWidth < 640;
+
   let tier: QualityTier = 'HIGH';
 
   if (webgl.softwareRenderer) {
     tier = 'MEDIUM';
     reasons.push('software-webgl');
   }
-  if (deviceMemory !== null && deviceMemory <= 4) {
+  if (deviceMemory !== null && deviceMemory <= 6) {
     tier = 'MEDIUM';
     reasons.push(`mid-memory:${deviceMemory}gb`);
   }
-  if (hardwareConcurrency !== null && hardwareConcurrency <= 4) {
+  if (hardwareConcurrency !== null && hardwareConcurrency <= 6) {
     tier = 'MEDIUM';
-    reasons.push(`cpu-cores:${hardwareConcurrency}`);
+    reasons.push(`mid-cpu:${hardwareConcurrency}cores`);
   }
-  if (window.innerWidth < 640) {
+  if (isPhoneViewport) {
     tier = 'MEDIUM';
     reasons.push('mobile-viewport');
+  } else if (isSmallScreen || isCoarsePointer) {
+    tier = 'MEDIUM';
+    reasons.push(isCoarsePointer ? 'touch-device' : 'tablet-viewport');
   }
 
-  if (reasons.length === 0) reasons.push('capable-device');
+  if (reasons.length === 0) reasons.push('capable-desktop-high');
 
   return {
     tier,
