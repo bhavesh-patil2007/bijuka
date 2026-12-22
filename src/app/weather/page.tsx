@@ -39,7 +39,7 @@ export default function WeatherPage() {
   }, [districtId, lang]);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1200px] px-4 py-8 sm:py-10 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-900">

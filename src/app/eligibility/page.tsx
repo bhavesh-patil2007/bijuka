@@ -108,7 +108,7 @@ function EligibilityContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1200px] px-4 py-8 sm:py-10 space-y-6">
       <div className="space-y-2">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f2e2] px-3 py-1 text-xs font-semibold text-[#14532d]">
           <ShieldCheck className="h-3.5 w-3.5" />
