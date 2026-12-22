@@ -130,7 +130,7 @@ export default function CasesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[1200px] px-4 py-8 sm:py-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#142218] sm:text-3xl">
