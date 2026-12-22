@@ -1,0 +1,82 @@
+scheme_id: pm-kisan
+version: "0.1.0-placeholder"
+
+# PLACEHOLDER RULE FILE — DO NOT USE FOR LIVE DECISIONS UNTIL HUMAN-VERIFIED.
+# Every clause is marked verify: true and TODO_VERIFY_AGAINST_SOURCE.
+
+questions:
+  - id: has_land_record
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you hold cultivable land recorded in official state records?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास आधिकारिक भूमि रिकॉर्ड में दर्ज खेती योग्य भूमि है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे अधिकृत भूमी अभिलेखात लागवडीयोग्य जमीन नोंद आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: exclusion_flag
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Does any official exclusion criterion apply to your household?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके परिवार पर कोई आधिकारिक अपात्रता शर्त लागू होती है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्या कुटुंबावर कोणतीही अधिकृत अपात्रता अट लागू होते का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: ekyc_status
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is mandatory e-KYC completed?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या अनिवार्य ई-केवाईसी पूर्ण है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: अनिवार्य ई-केवायसी पूर्ण आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: bank_dbt_status
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is your bank account DBT-enabled per official guidelines?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपका बैंक खाता आधिकारिक दिशानिर्देशों के अनुसार DBT सक्रिय है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमचे बँक खाते अधिकृत मार्गदर्शक तत्त्वांनुसार DBT सुरू आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: prior_registration
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you already registered on the official scheme portal?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप पहले से आधिकारिक योजना पोर्टल पर पंजीकृत हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही आधीच अधिकृत योजना पोर्टलवर नोंदणीकृत आहात का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+
+clauses:
+  - id: pmkisan-c1-land
+    condition: "has_land_record == 'no'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-pmkisan-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm exact clause number"
+    verify: true
+  - id: pmkisan-c2-exclusion
+    condition: "exclusion_flag == 'yes'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-pmkisan-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm exact exclusion clause"
+    verify: true
+  - id: pmkisan-c3-uncertain
+    condition: "has_land_record == 'unsure' or exclusion_flag == 'unsure' or ekyc_status != 'yes' or bank_dbt_status != 'yes'"
+    outcome: ASK_OFFICER
+    source_id: src-pmkisan-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm e-KYC & DBT verification section"
+    verify: true
+  - id: pmkisan-c4-prelim-eligible
+    condition: "has_land_record == 'yes' and exclusion_flag == 'no' and ekyc_status == 'yes' and bank_dbt_status == 'yes'"
+    outcome: ELIGIBLE
+    source_id: src-pmkisan-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm beneficiary eligibility clause"
+    verify: true
+
+documents:
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Identity document per official notification"
+    required_if: "always"
+    note: "Do not upload or store document numbers in Bijuka."
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Land ownership document per state portal"
+    required_if: "always"
+    note: "Verify required state-specific format before visiting CSC."
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Bank account proof for DBT verification"
+    required_if: "always"
+    note: "Carry in person only; never enter account numbers in Bijuka."
+
+steps:
+  - order: 1
+    text: "TODO_VERIFY_AGAINST_SOURCE: Verify registration/status step from official portal."
+    where: "Official PM-KISAN portal (verify URL)"
+  - order: 2
+    text: "TODO_VERIFY_AGAINST_SOURCE: Complete required verification steps with CSC / local officer."
+    where: "Nearest CSC / Revenue Office"

@@ -26,7 +26,7 @@ services:
     container_name: bijuka-backend
     environment:
       DATABASE_URL: postgresql://bijuka:${POSTGRES_PASSWORD:-change_me_local_only}@db:5432/bijuka
-      RULES_DIR: /app/rules
+      RULES_DIR: /app/backend/rules
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
@@ -48,7 +48,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./rules:/app/rules:ro
+      - ./backend/rules:/app/backend/rules:ro
 
   frontend:
     build:

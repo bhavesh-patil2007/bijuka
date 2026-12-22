@@ -1,0 +1,79 @@
+scheme_id: kcc
+version: "0.1.0-placeholder"
+
+# PLACEHOLDER RULE FILE — DO NOT USE FOR LIVE DECISIONS UNTIL HUMAN-VERIFIED.
+# Includes known source conflict (CON-001: RBI Circular vs PIB Backgrounder on limit).
+
+questions:
+  - id: agri_or_allied_activity
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you engaged in farming or eligible allied activities?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप खेती या पात्र पूरक गतिविधियों से जुड़े हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही शेती किंवा पात्र पूरक व्यवसायाशी संबंधित आहात का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: kyc_ready
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have valid KYC documents ready?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास वैध KYC दस्तावेज़ तैयार हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे वैध KYC कागदपत्रे तयार आहेत का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: activity_proof_ready
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have land or allied activity proof?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास भूमि या पूरक गतिविधि का प्रमाण है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे जमीन किंवा पूरक व्यवसायाचा पुरावा आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: overdue_loan
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have an overdue/defaulted agricultural loan?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपका कोई पुराना कृषि ऋण बकाया/डिफॉल्ट है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमचे कोणतेही जुने शेती कर्ज थकीत आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: requested_limit_band
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Which credit limit band are you asking about?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: आप किस ऋण सीमा के बारे में पूछ रहे हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही कोणत्या कर्ज मर्यादेबद्दल विचारत आहात?"
+    type: select
+    options: ["up_to_3l", "3l_to_5l", "unsure"]
+
+clauses:
+  - id: kcc-c1-activity
+    condition: "agri_or_allied_activity == 'no'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm eligible borrower categories"
+    verify: true
+  - id: kcc-c2-conflict-limit
+    condition: "requested_limit_band == '3l_to_5l'"
+    outcome: ASK_OFFICER
+    source_id: src-kcc-pib
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: CON-001 reconcile RBI 3L vs PIB 5L conditions"
+    verify: true
+  - id: kcc-c3-uncertain
+    condition: "agri_or_allied_activity == 'unsure' or kyc_ready != 'yes' or activity_proof_ready != 'yes' or overdue_loan != 'no'"
+    outcome: ASK_OFFICER
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm KYC / credit appraisal clauses"
+    verify: true
+  - id: kcc-c4-prelim-eligible
+    condition: "agri_or_allied_activity == 'yes' and kyc_ready == 'yes' and activity_proof_ready == 'yes' and overdue_loan == 'no' and requested_limit_band == 'up_to_3l'"
+    outcome: ELIGIBLE
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm standard KCC eligibility clause"
+    verify: true
+
+documents:
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Application form per participating bank"
+    required_if: "always"
+    note: "Confirm latest bank checklist before applying."
+  - name: "TODO_VERIFY_AGAINST_SOURCE: KYC and land/allied-activity proof"
+    required_if: "always"
+    note: "Do not upload document numbers to Bijuka."
+
+steps:
+  - order: 1
+    text: "TODO_VERIFY_AGAINST_SOURCE: Confirm applicable credit limit conditions directly with bank branch (CON-001)."
+    where: "Commercial / RRB / Cooperative bank branch"
+  - order: 2
+    text: "TODO_VERIFY_AGAINST_SOURCE: Submit official KCC application and track acknowledgement."
+    where: "Bank branch / CSC"

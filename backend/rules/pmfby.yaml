@@ -1,0 +1,79 @@
+scheme_id: pmfby
+version: "0.1.0-placeholder"
+
+# PLACEHOLDER RULE FILE — DO NOT USE FOR LIVE DECISIONS UNTIL HUMAN-VERIFIED.
+# Every clause is marked verify: true and TODO_VERIFY_AGAINST_SOURCE.
+
+questions:
+  - id: notified_crop
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is your crop notified for your area this season?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपकी फसल इस सीजन के लिए आपके क्षेत्र में अधिसूचित है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमचे पीक या हंगामासाठी तुमच्या क्षेत्रात अधिसूचित आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: actively_cultivating
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you actively cultivating the crop (owner/tenant/sharecropper)?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप सक्रिय रूप से फसल उगा रहे हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही प्रत्यक्ष पिकाची लागवड करत आहात का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: before_cutoff
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you applying before the state's official cut-off date?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप राज्य की आधिकारिक अंतिम तिथि से पहले आवेदन कर रहे हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही राज्याच्या अधिकृत अंतिम तारखेपूर्वी अर्ज करत आहात का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: sowing_proof_available
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have required sowing/land proof?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास आवश्यक बुवाई/भूमि प्रमाण है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे आवश्यक पेरणी/जमीन पुरावा आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: crop_loss_reported
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is this query about reporting an existing crop loss?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या यह प्रश्न किसी मौजूदा फसल नुकसान की सूचना के बारे में है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: हा प्रश्न सध्याच्या पीक नुकसानीच्या तक्रारीबद्दल आहे का?"
+    type: boolean
+    options: ["yes", "no"]
+
+clauses:
+  - id: pmfby-c1-notified
+    condition: "notified_crop == 'no'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-pmfby-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm notified crop section"
+    verify: true
+  - id: pmfby-c2-cultivating
+    condition: "actively_cultivating == 'no'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-pmfby-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm farmer eligibility section"
+    verify: true
+  - id: pmfby-c3-uncertain
+    condition: "notified_crop == 'unsure' or actively_cultivating == 'unsure' or before_cutoff != 'yes' or sowing_proof_available != 'yes'"
+    outcome: ASK_OFFICER
+    source_id: src-pmfby-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm cut-off and documentation section"
+    verify: true
+  - id: pmfby-c4-prelim-eligible
+    condition: "notified_crop == 'yes' and actively_cultivating == 'yes' and before_cutoff == 'yes' and sowing_proof_available == 'yes'"
+    outcome: ELIGIBLE
+    source_id: src-pmfby-guidelines
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm enrolment eligibility clause"
+    verify: true
+
+documents:
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Identity proof per PMFBY operational guidelines"
+    required_if: "always"
+    note: "Do not enter identity numbers in Bijuka."
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Land / tenancy / sowing proof"
+    required_if: "always"
+    note: "Confirm state-specific format before enrolment."
+
+steps:
+  - order: 1
+    text: "TODO_VERIFY_AGAINST_SOURCE: Confirm notified crop and cut-off date for your block."
+    where: "Official PMFBY portal / CSC"
+  - order: 2
+    text: "TODO_VERIFY_AGAINST_SOURCE: Submit enrolment or loss intimation within official window."
+    where: "Authorized bank / CSC / official helpline"

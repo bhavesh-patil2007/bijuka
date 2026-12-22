@@ -13,7 +13,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-RULES_DIR = ROOT / "rules"
+RULES_DIR = ROOT / "backend" / "rules"
 SCHEMA_PATH = RULES_DIR / "scheme.schema.json"
 
 

@@ -1,82 +1,100 @@
-scheme_id: pm-kisan
-version: "0.1.0-placeholder"
-
-# PLACEHOLDER RULE FILE — DO NOT USE FOR LIVE DECISIONS UNTIL HUMAN-VERIFIED.
-# Every clause is marked verify: true and TODO_VERIFY_AGAINST_SOURCE.
-
+id: pm-kisan
+version: "2026.1"
+name:
+  en: "PM-KISAN Samman Nidhi"
+  hi: "पीएम-किसान सम्मान निधि"
+  mr: "पीएम-किसान सन्मान निधी"
+benefit:
+  en: "INR 6,000 per year in 3 equal instalments of INR 2,000 via Direct Benefit Transfer (DBT)."
+  hi: "प्रत्यक्ष लाभ हस्तांतरण (DBT) द्वारा 2,000 रुपये की 3 समान किस्तों में प्रति वर्ष 6,000 रुपये।"
+  mr: "थेट लाभ हस्तांतरण (DBT) द्वारे 2,000 रुपयांच्या 3 समान हप्त्यांमध्ये प्रति वर्ष 6,000 रुपये."
+portal_url: "https://pmkisan.gov.in"
+source_title: "PM-KISAN Operational Guidelines, MoA&FW (rev.)"
+last_updated: "2020-03-29"
+stale_threshold_days: 365
 questions:
-  - id: has_land_record
-    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you hold cultivable land recorded in official state records?"
-    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास आधिकारिक भूमि रिकॉर्ड में दर्ज खेती योग्य भूमि है?"
-    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे अधिकृत भूमी अभिलेखात लागवडीयोग्य जमीन नोंद आहे का?"
-    type: tristate
-    options: ["yes", "no", "unsure"]
-  - id: exclusion_flag
-    text_en: "TODO_VERIFY_AGAINST_SOURCE: Does any official exclusion criterion apply to your household?"
-    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके परिवार पर कोई आधिकारिक अपात्रता शर्त लागू होती है?"
-    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्या कुटुंबावर कोणतीही अधिकृत अपात्रता अट लागू होते का?"
-    type: tristate
-    options: ["yes", "no", "unsure"]
-  - id: ekyc_status
-    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is mandatory e-KYC completed?"
-    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या अनिवार्य ई-केवाईसी पूर्ण है?"
-    text_mr: "TODO_VERIFY_AGAINST_SOURCE: अनिवार्य ई-केवायसी पूर्ण आहे का?"
-    type: tristate
-    options: ["yes", "no", "unsure"]
-  - id: bank_dbt_status
-    text_en: "TODO_VERIFY_AGAINST_SOURCE: Is your bank account DBT-enabled per official guidelines?"
-    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपका बैंक खाता आधिकारिक दिशानिर्देशों के अनुसार DBT सक्रिय है?"
-    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमचे बँक खाते अधिकृत मार्गदर्शक तत्त्वांनुसार DBT सुरू आहे का?"
-    type: tristate
-    options: ["yes", "no", "unsure"]
-  - id: prior_registration
-    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you already registered on the official scheme portal?"
-    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप पहले से आधिकारिक योजना पोर्टल पर पंजीकृत हैं?"
-    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही आधीच अधिकृत योजना पोर्टलवर नोंदणीकृत आहात का?"
-    type: tristate
-    options: ["yes", "no", "unsure"]
-
-clauses:
-  - id: pmkisan-c1-land
-    condition: "has_land_record == 'no'"
-    outcome: NOT_ELIGIBLE
-    source_id: src-pmkisan-guidelines
-    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm exact clause number"
-    verify: true
-  - id: pmkisan-c2-exclusion
-    condition: "exclusion_flag == 'yes'"
-    outcome: NOT_ELIGIBLE
-    source_id: src-pmkisan-guidelines
-    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm exact exclusion clause"
-    verify: true
-  - id: pmkisan-c3-uncertain
-    condition: "has_land_record == 'unsure' or exclusion_flag == 'unsure' or ekyc_status != 'yes' or bank_dbt_status != 'yes'"
-    outcome: ASK_OFFICER
-    source_id: src-pmkisan-guidelines
-    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm e-KYC & DBT verification section"
-    verify: true
-  - id: pmkisan-c4-prelim-eligible
-    condition: "has_land_record == 'yes' and exclusion_flag == 'no' and ekyc_status == 'yes' and bank_dbt_status == 'yes'"
-    outcome: ELIGIBLE
-    source_id: src-pmkisan-guidelines
-    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm beneficiary eligibility clause"
-    verify: true
-
+  - id: owns_cultivable_land
+    text:
+      en: "Does your family own cultivable agricultural land recorded in state land records (e.g., 7/12 extract)?"
+      hi: "क्या आपके परिवार के पास राज्य भूमि अभिलेखों (जैसे 7/12 या खसरा) में दर्ज खेती योग्य जमीन है?"
+      mr: "तुमच्या कुटुंबाच्या नावावर राज्य भूमी अभिलेखांमध्ये (उदा. 7/12 उतारा) लागवडीयोग्य शेतजमीन आहे का?"
+    type: "boolean"
+    required_value: true
+    clause: "Clause 2.1 - Landholding farmer families"
+    source_url: "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf"
+    fail_reason:
+      en: "Only landholding farmer families with cultivable land recorded in official land records qualify under PM-KISAN."
+      hi: "पीएम-किसान के अंतर्गत केवल वे किसान परिवार पात्र हैं जिनके पास आधिकारिक अभिलेखों में दर्ज खेती योग्य जमीन है।"
+      mr: "पीएम-किसान अंतर्गत केवळ अधिकृत भूमी अभिलेखात लागवडीयोग्य जमीन नोंद असलेल्या शेतकरी कुटुंबांनाच पात्रता आहे."
+  - id: pays_income_tax
+    text:
+      en: "Did any member of your family pay income tax in the last assessment year?"
+      hi: "क्या आपके परिवार के किसी सदस्य ने पिछले निर्धारण वर्ष में आयकर का भुगतान किया था?"
+      mr: "मागील आर्थिक वर्षात तुमच्या कुटुंबातील कोणी आयकर (Income Tax) भरला आहे का?"
+    type: "boolean"
+    required_value: false
+    clause: "Clause 4(e) - Exclusion: Income tax payers"
+    source_url: "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf"
+    fail_reason:
+      en: "Families with any member who paid income tax in the previous assessment year are excluded."
+      hi: "जिन परिवारों के किसी सदस्य ने पिछले निर्धारण वर्ष में आयकर भरा है, वे अपात्र हैं।"
+      mr: "मागील निर्धारण वर्षात आयकर भरलेले कुटुंब या योजनेतून वगळण्यात आले आहेत."
+  - id: govt_employee_or_pensioner
+    text:
+      en: "Is any family member a serving/retired government employee (excluding Group D/MTS) or receiving pension >= INR 10,000/month?"
+      hi: "क्या परिवार का कोई सदस्य सरकारी कर्मचारी (ग्रुप डी/एमटीएस छोड़कर) है या 10,000 रु/माह से अधिक पेंशन प्राप्त करता है?"
+      mr: "कुटुंबातील कोणीही सरकारी कर्मचारी (गट ड/एमटीएस वगळून) आहे का किंवा दरमहा 10,000 रु. पेक्षा जास्त पेन्शन घेते का?"
+    type: "boolean"
+    required_value: false
+    clause: "Clause 4(c)-(d) - Exclusion: Government employees & pensioners"
+    source_url: "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf"
+    fail_reason:
+      en: "Serving/retired government officers (non-Group D/MTS) and higher-pension recipients are excluded."
+      hi: "कार्यरत/सेवानिवृत्त सरकारी अधिकारी (ग्रुप डी/एमटीएस छोड़कर) और अधिक पेंशनधारक अपात्र हैं।"
+      mr: "सरकारी कर्मचारी (गट ड/एमटीएस वगळून) व उच्च पेन्शनधारक या योजनेसाठी अपात्र आहेत."
+  - id: ekyc_completed
+    text:
+      en: "Is your PM-KISAN e-KYC completed on pmkisan.gov.in or via CSC biometric?"
+      hi: "क्या आपकी पीएम-किसान ई-केवाईसी (e-KYC) pmkisan.gov.in या CSC केंद्र पर पूरी है?"
+      mr: "तुमचे पीएम-किसान ई-केवायसी (e-KYC) pmkisan.gov.in वर किंवा CSC केंद्रावर पूर्ण झाले आहे का?"
+    type: "tristate"
+    recommended_value: true
+    clause: "PM-KISAN Mandatory e-KYC Circular"
+    source_url: "https://pmkisan.gov.in"
+    missing_note:
+      en: "Complete OTP or biometric e-KYC to receive instalments."
+      hi: "किस्त प्राप्त करने के लिए ओटीपी या बायोमेट्रिक ई-केवाईसी पूरा करें।"
+      mr: "हप्ते मिळवण्यासाठी ओटीपी किंवा बायोमेट्रिक ई-केवायसी पूर्ण करा."
+  - id: aadhaar_npci_seeded
+    text:
+      en: "Is your Aadhaar linked and NPCI-seeded (DBT enabled) with your bank account?"
+      hi: "क्या आपका आधार आपके बैंक खाते से लिंक और NPCI-सीडेड (DBT सक्रिय) है?"
+      mr: "तुमचे आधार कार्ड बँक खात्याशी लिंक आणि NPCI-सीडेड (DBT सुरू) आहे का?"
+    type: "tristate"
+    recommended_value: true
+    clause: "DBT / Aadhaar-NPCI Seeding Requirement"
+    source_url: "https://pmkisan.gov.in"
+    missing_note:
+      en: "Visit your bank branch to enable Aadhaar-NPCI DBT seeding."
+      hi: "आधार-NPCI DBT सीडिंग सक्रिय कराने के लिए अपनी बैंक शाखा में जाएं।"
+      mr: "आधार-NPCI DBT सीडिंग सुरू करण्यासाठी तुमच्या बँक शाखेला भेट द्या."
 documents:
-  - name: "TODO_VERIFY_AGAINST_SOURCE: Identity document per official notification"
-    required_if: "always"
-    note: "Do not upload or store document numbers in Bijuka."
-  - name: "TODO_VERIFY_AGAINST_SOURCE: Land ownership document per state portal"
-    required_if: "always"
-    note: "Verify required state-specific format before visiting CSC."
-  - name: "TODO_VERIFY_AGAINST_SOURCE: Bank account proof for DBT verification"
-    required_if: "always"
-    note: "Carry in person only; never enter account numbers in Bijuka."
-
+  - en: "Aadhaar Card (linked to active mobile number for OTP)"
+    hi: "आधार कार्ड (ओटीपी के लिए सक्रिय मोबाइल नंबर से लिंक)"
+    mr: "आधार कार्ड (ओटीपीसाठी सुरू मोबाईल नंबरशी लिंक)"
+  - en: "Land ownership document (7/12 extract / Khatauni / RoR)"
+    hi: "भूमि स्वामित्व दस्तावेज़ (7/12 उतारा / खतौनी / RoR)"
+    mr: "जमीन मालकीचा पुरावा (7/12 उतारा / खाते उतारा)"
+  - en: "Bank passbook & IFSC details (NPCI/DBT seeded account)"
+    hi: "बैंक पासबुक और IFSC विवरण (NPCI/DBT सीडेड खाता)"
+    mr: "बँक पासबुक व IFSC तपशील (NPCI/DBT सीडेड खाते)"
 steps:
-  - order: 1
-    text: "TODO_VERIFY_AGAINST_SOURCE: Verify registration/status step from official portal."
-    where: "Official PM-KISAN portal (verify URL)"
-  - order: 2
-    text: "TODO_VERIFY_AGAINST_SOURCE: Complete required verification steps with CSC / local officer."
-    where: "Nearest CSC / Revenue Office"
+  - en: "Verify land record seeding and e-KYC status at pmkisan.gov.in -> Farmer Corner."
+    hi: "pmkisan.gov.in -> फार्मर कॉर्नर पर भूमि रिकॉर्ड सीडिंग और ई-केवाईसी स्थिति जांचें।"
+    mr: "pmkisan.gov.in -> फार्मर कॉर्नरवर जमीन नोंद व ई-केवायसी स्थिती तपासा."
+  - en: "If new, register via 'New Farmer Registration' or visit your nearest CSC / Patwari."
+    hi: "यदि नए हैं, तो 'न्यू फार्मर रजिस्ट्रेशन' से आवेदन करें या नजदीकी CSC / पटवारी से संपर्क करें।"
+    mr: "नवीन असल्यास 'New Farmer Registration' मधून किंवा जवळच्या CSC / तलाठी कार्यालयात नोंदणी करा."
+  - en: "Confirm Aadhaar-NPCI DBT mapping with your bank if instalments are stalled."
+    hi: "यदि किस्त रुकी हुई है, तो अपने बैंक में आधार-NPCI DBT मैपिंग की पुष्टि करें।"
+    mr: "हप्ता अडकला असल्यास बँकेत आधार-NPCI DBT मॅपिंग तपासा."

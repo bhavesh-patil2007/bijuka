@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 @dataclass(frozen=True)
 class Settings:
     database_url: str | None = os.getenv("DATABASE_URL")
-    rules_dir: Path = Path(os.getenv("RULES_DIR", str(ROOT_DIR / "rules")))
+    rules_dir: Path = Path(os.getenv("RULES_DIR", str(ROOT_DIR / "backend" / "rules")))
 
     # Verifier thresholds
     stale_threshold_days: int = int(os.getenv("STALE_THRESHOLD_DAYS", "365"))
