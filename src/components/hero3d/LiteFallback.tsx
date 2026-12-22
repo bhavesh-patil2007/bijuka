@@ -71,6 +71,30 @@ export function LiteFallback({ activeScene = 0, progress = 0 }: LiteFallbackProp
         <line x1="600" y1="420" x2="980" y2="170" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
       </svg>
 
+      {/* Scene 4 (OUTCOME) green / amber fork lines */}
+      <svg
+        viewBox="0 0 1200 500"
+        preserveAspectRatio="none"
+        className={`absolute inset-x-0 top-10 h-[65%] w-full transition-opacity duration-500 ${
+          activeScene === 4 ? 'opacity-65' : 'opacity-0'
+        }`}
+      >
+        <path
+          d="M600,450 C520,330 340,290 220,220"
+          fill="none"
+          className="stroke-emerald-600/45 dark:stroke-emerald-400/45"
+          strokeWidth="2.5"
+          strokeDasharray="6 4"
+        />
+        <path
+          d="M600,450 C680,330 860,290 980,220"
+          fill="none"
+          className="stroke-amber-500/55 dark:stroke-amber-400/55"
+          strokeWidth="2.5"
+          strokeDasharray="6 4"
+        />
+      </svg>
+
       {/* Terraced SVG farmland hills (3 parallax layers) */}
       <svg
         viewBox="0 0 1440 360"

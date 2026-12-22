@@ -13,6 +13,10 @@ import {
   Layers,
   ZapOff,
   Calendar,
+  Volume2,
+  Box,
+  UserCheck,
+  FileText,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { UI_COPY } from '@/lib/i18n';
@@ -100,7 +104,7 @@ export function HeroSection() {
       const p = Math.min(1, Math.max(0, -rect.top / totalScrollable));
       progressRef.current = p;
       setScrollProgress(p);
-      const scene: SceneIndex = p < 0.25 ? 0 : p < 0.5 ? 1 : p < 0.75 ? 2 : 3;
+      const scene: SceneIndex = p < 0.2 ? 0 : p < 0.4 ? 1 : p < 0.6 ? 2 : p < 0.8 ? 3 : 4;
       setActiveScene((prev) => (prev === scene ? prev : scene));
     };
 
@@ -130,7 +134,7 @@ export function HeroSection() {
     const el = stageRef.current;
     if (!el) return;
     const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
-    const targetP = scene === 0 ? 0 : scene === 1 ? 0.37 : scene === 2 ? 0.62 : 0.96;
+    const targetP = scene === 0 ? 0 : scene === 1 ? 0.3 : scene === 2 ? 0.5 : scene === 3 ? 0.7 : 0.97;
     const top = el.offsetTop + totalScrollable * targetP;
     window.scrollTo({ top, behavior: 'smooth' });
   };
@@ -170,7 +174,7 @@ export function HeroSection() {
   const activeSource = SOURCE_NODES.find((s) => s.id === activeSourceId) || SOURCE_NODES[0];
 
   return (
-    <div ref={stageRef} className="relative h-[360vh] w-full border-b border-[var(--border)]">
+    <div ref={stageRef} className="relative h-[440vh] w-full border-b border-[var(--border)]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
         {/* Background: 3D procedural farmland (scroll-scrubbed) or matching LITE CSS/SVG fallback */}
         {use3D ? (
@@ -231,7 +235,7 @@ export function HeroSection() {
               />
             </div>
 
-            {([0, 1, 2, 3] as SceneIndex[]).map((idx) => {
+            {([0, 1, 2, 3, 4] as SceneIndex[]).map((idx) => {
               const info = SCENE_CAPTIONS.rail[idx];
               const isActive = activeScene === idx;
               return (
@@ -264,7 +268,7 @@ export function HeroSection() {
 
         {/* Mobile compact scene stepper pill */}
         <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] flex-wrap items-center justify-center gap-1.5 px-4 md:hidden">
-          {([0, 1, 2, 3] as SceneIndex[]).map((idx) => {
+          {([0, 1, 2, 3, 4] as SceneIndex[]).map((idx) => {
             const info = SCENE_CAPTIONS.rail[idx];
             const isActive = activeScene === idx;
             return (
@@ -600,6 +604,106 @@ export function HeroSection() {
 
               {/* Accessible 2D animated diagram (primary visual in LITE, synchronized status panel in 3D) */}
               <VerifyDiagram2D mode={verifyMode} lang={lang} lite={!use3D} />
+            </div>
+          </div>
+
+          {/* SCENE 4: OUTCOME (Green answer card + Amber Case Packet cube -> KVK/CSC Officer) */}
+          <div
+            aria-hidden={activeScene !== 4}
+            className={`absolute inset-x-4 mx-auto max-w-4xl transition-all duration-500 ease-out ${
+              activeScene === 4
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3.5 py-1 text-xs font-bold text-[var(--primary)] backdrop-blur-md">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {SCENE_CAPTIONS.outcome.eyebrow[lang]}
+                </span>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Green Branch: Answer Card */}
+                <div className="rounded-[1.75rem] border-2 border-emerald-500/50 bg-[var(--surface-glass)] p-5 shadow-[var(--shadow-soft)] backdrop-blur-xl space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="h-5 w-5" />
+                      {SCENE_CAPTIONS.outcome.greenCaption[lang]}
+                    </span>
+                    <span
+                      aria-label="Voice playback pulse"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 animate-pulse"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </span>
+                  </div>
+
+                  <ol className="list-decimal list-inside space-y-1 text-xs leading-relaxed text-[var(--fg)]">
+                    {SCENE_CAPTIONS.outcome.sampleAnswerSteps[lang].map((st) => (
+                      <li key={st}>{st}</li>
+                    ))}
+                  </ol>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-900 dark:text-emerald-200">
+                      pmfby.gov.in <ExternalLink className="h-2.5 w-2.5" />
+                    </span>
+                    <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-[var(--fg-muted)]">
+                      2024-11-06
+                    </span>
+                  </div>
+
+                  <div className="border-t border-[var(--border)] pt-2.5">
+                    <div className="mb-1.5 flex items-center gap-1 text-[11px] font-bold text-[var(--fg-muted)]">
+                      <FileText className="h-3.5 w-3.5 text-[var(--primary)]" /> Documents
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SCENE_CAPTIONS.outcome.docs[lang].map((doc) => (
+                        <span
+                          key={doc}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg)]"
+                        >
+                          ✓ {doc}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Amber Branch: Case Packet Cube -> KVK/CSC Officer */}
+                <div className="rounded-[1.75rem] border-2 border-amber-500/60 bg-[var(--surface-glass)] p-5 shadow-[var(--shadow-soft)] backdrop-blur-xl space-y-3.5">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--accent)]">
+                    <AlertTriangle className="h-5 w-5" />
+                    {SCENE_CAPTIONS.outcome.amberCaption[lang]}
+                  </div>
+
+                  {/* Case Packet Cube */}
+                  <div className="rounded-2xl border border-amber-400/60 bg-[var(--accent-soft)] p-3.5 space-y-1.5 text-xs">
+                    <div className="flex items-center gap-2 font-bold text-amber-950 dark:text-amber-200">
+                      <Box className="h-4 w-4 text-amber-600" />
+                      Case Packet · {SCENE_CAPTIONS.outcome.casePacket.scheme}
+                    </div>
+                    <p className="text-amber-900/90 dark:text-amber-100/90">
+                      <strong>Answers given:</strong> {SCENE_CAPTIONS.outcome.casePacket.answersGiven[lang]}
+                    </p>
+                    <p className="text-amber-900/90 dark:text-amber-100/90">
+                      <strong>Missing facts:</strong> {SCENE_CAPTIONS.outcome.casePacket.missingFacts[lang]}
+                    </p>
+                  </div>
+
+                  {/* Travelling connector -> KVK / CSC Officer node */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-ping" />
+                    <div className="h-[2px] flex-1 bg-gradient-to-r from-amber-500/70 to-amber-600/30" />
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--fg)] shadow-sm">
+                      <UserCheck className="h-4 w-4 text-amber-600" />
+                      {SCENE_CAPTIONS.outcome.casePacket.officerNode[lang]}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

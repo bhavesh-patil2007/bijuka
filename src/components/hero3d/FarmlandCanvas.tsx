@@ -412,6 +412,68 @@ export default function FarmlandCanvas({
 
     scene.add(verifyGroup);
 
+    // 7. Scene 4 (OUTCOME): Green answer card slab + Amber Case Packet cube -> KVK/CSC Officer node
+    const outcomeGroup = new THREE.Group();
+    const forkGeo = new THREE.BufferGeometry();
+    forkGeo.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        [
+          // Green branch line (center -> left)
+          0, 1.0, -3.5, -3.1, 2.2, -5.2,
+          // Amber branch line (center -> right -> officer)
+          0, 1.0, -3.5, 4.1, 2.2, -5.2,
+        ],
+        3
+      )
+    );
+    const greenBranchGeo = new THREE.BufferGeometry();
+    greenBranchGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1.0, -3.5, -3.1, 2.2, -5.2], 3));
+    const greenBranchMat = new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0 });
+    outcomeGroup.add(new THREE.Line(greenBranchGeo, greenBranchMat));
+
+    const amberBranchGeo = new THREE.BufferGeometry();
+    amberBranchGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1.0, -3.5, 4.1, 2.2, -5.2], 3));
+    const amberBranchMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0 });
+    outcomeGroup.add(new THREE.Line(amberBranchGeo, amberBranchMat));
+
+    // Green answer card silhouette
+    const cardGeo = new THREE.BoxGeometry(2.1, 1.35, 0.12);
+    const cardMat = new THREE.MeshStandardMaterial({
+      color: darkRef.current ? 0x14532d : 0x166534,
+      emissive: 0x166534,
+      emissiveIntensity: 0.25,
+      transparent: true,
+      opacity: 0,
+      roughness: 0.5,
+    });
+    const answerCard = new THREE.Mesh(cardGeo, cardMat);
+    answerCard.position.set(-3.1, 2.2, -5.2);
+    outcomeGroup.add(answerCard);
+
+    // Amber rotating Case Packet cube travelling to KVK/CSC officer sprite
+    const cubeGeo = new THREE.BoxGeometry(0.68, 0.68, 0.68);
+    const cubeMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0,
+      roughness: 0.35,
+    });
+    const caseCube = new THREE.Mesh(cubeGeo, cubeMat);
+    outcomeGroup.add(caseCube);
+
+    const officerTex = createTextSpriteTexture('KVK / CSC Officer', darkRef.current);
+    const officerMat = new THREE.SpriteMaterial({ map: officerTex, transparent: true, opacity: 0, depthTest: false });
+    const officerSprite = new THREE.Sprite(officerMat);
+    officerSprite.position.set(4.1, 2.85, -5.2);
+    officerSprite.scale.set(2.8, 0.7, 1);
+    outcomeGroup.add(officerSprite);
+
+    scene.add(outcomeGroup);
+    forkGeo.dispose();
+
     const onPointerMove = (e: PointerEvent) => {
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -429,15 +491,17 @@ export default function FarmlandCanvas({
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    // Camera keyframes for Scenes 0, 1, 2, 3
+    // Camera keyframes for Scenes 0, 1, 2, 3, 4
     const cam0 = new THREE.Vector3(0, 3.3, 12.2);
     const cam1 = new THREE.Vector3(1.6, 2.25, 7.6);
     const cam2 = new THREE.Vector3(-0.8, 3.85, 8.6);
     const cam3 = new THREE.Vector3(0, 2.65, 6.2);
+    const cam4 = new THREE.Vector3(0, 3.1, 9.6);
     const look0 = new THREE.Vector3(0, 0.2, -6);
     const look1 = new THREE.Vector3(0, 1.0, -2.5);
     const look2 = new THREE.Vector3(0, 2.2, -5.6);
     const look3 = new THREE.Vector3(0, 2.05, -4.6);
+    const look4 = new THREE.Vector3(0, 1.9, -5.0);
     const desiredCam = new THREE.Vector3();
     const desiredLook = new THREE.Vector3();
 
@@ -460,19 +524,23 @@ export default function FarmlandCanvas({
       smoothedProgress += (progressRef.current - smoothedProgress) * 0.08;
       const p = smoothedProgress;
 
-      // Camera scrubbing across Scene 0 -> Scene 1 -> Scene 2 -> Scene 3
-      if (p <= 0.33) {
-        const s = smoothstep(0.0, 0.33, p);
+      // Camera scrubbing across Scene 0 -> 1 -> 2 -> 3 -> 4
+      if (p <= 0.25) {
+        const s = smoothstep(0.0, 0.25, p);
         desiredCam.lerpVectors(cam0, cam1, s);
         desiredLook.lerpVectors(look0, look1, s);
-      } else if (p <= 0.66) {
-        const s = smoothstep(0.33, 0.66, p);
+      } else if (p <= 0.5) {
+        const s = smoothstep(0.25, 0.5, p);
         desiredCam.lerpVectors(cam1, cam2, s);
         desiredLook.lerpVectors(look1, look2, s);
-      } else {
-        const s = smoothstep(0.66, 1.0, p);
+      } else if (p <= 0.75) {
+        const s = smoothstep(0.5, 0.75, p);
         desiredCam.lerpVectors(cam2, cam3, s);
         desiredLook.lerpVectors(look2, look3, s);
+      } else {
+        const s = smoothstep(0.75, 1.0, p);
+        desiredCam.lerpVectors(cam3, cam4, s);
+        desiredLook.lerpVectors(look3, look4, s);
       }
 
       const px = pointerRef.current.x * 0.75;
@@ -504,8 +572,8 @@ export default function FarmlandCanvas({
       }
       pGeo.attributes.position.needsUpdate = true;
 
-      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.36)
-      const speakWeight = smoothstep(0.16, 0.30, p) * (1 - smoothstep(0.45, 0.56, p));
+      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.29)
+      const speakWeight = smoothstep(0.14, 0.24, p) * (1 - smoothstep(0.36, 0.45, p));
       speakGroup.visible = speakWeight > 0.01;
       for (let i = 0; i < ringMeshes.length; i++) {
         const pulse = (t * 0.65 + i * 0.33) % 1;
@@ -514,8 +582,8 @@ export default function FarmlandCanvas({
         ringMats[i].opacity = speakWeight * (1 - pulse) * 0.55;
       }
 
-      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (peaks around p = 0.62)
-      const retrieveWeight = smoothstep(0.44, 0.58, p) * (1 - smoothstep(0.72, 0.84, p));
+      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (peaks around p = 0.50)
+      const retrieveWeight = smoothstep(0.36, 0.46, p) * (1 - smoothstep(0.56, 0.65, p));
       retrieveGroup.visible = retrieveWeight > 0.01;
       beamMat.opacity = retrieveWeight * (darkRef.current ? 0.55 : 0.42);
       for (let i = 0; i < spriteObjects.length; i++) {
@@ -524,8 +592,8 @@ export default function FarmlandCanvas({
         spriteMats[i].opacity = retrieveWeight;
       }
 
-      // Scene 3 (VERIFY) 4 gates + light packet simulation
-      const verifyWeight = smoothstep(0.70, 0.84, p);
+      // Scene 3 (VERIFY) 4 gates + light packet simulation (peaks around p = 0.70)
+      const verifyWeight = smoothstep(0.56, 0.66, p) * (1 - smoothstep(0.76, 0.85, p));
       verifyGroup.visible = verifyWeight > 0.01;
       if (verifyGroup.visible) {
         const mode = verifyModeRef.current;
@@ -621,6 +689,28 @@ export default function FarmlandCanvas({
         }
       }
 
+      // Scene 4 (OUTCOME): Green answer slab + Amber rotating Case Packet cube -> KVK/CSC Officer
+      const outcomeWeight = smoothstep(0.76, 0.86, p);
+      outcomeGroup.visible = outcomeWeight > 0.01;
+      if (outcomeGroup.visible) {
+        greenBranchMat.opacity = outcomeWeight * 0.7;
+        amberBranchMat.opacity = outcomeWeight * 0.75;
+        cardMat.opacity = outcomeWeight * 0.9;
+        answerCard.position.y = 2.2 + Math.sin(t * 1.3) * 0.12;
+        answerCard.rotation.y = Math.sin(t * 0.6) * 0.12;
+
+        const travel = (t * 0.35) % 1;
+        caseCube.position.set(
+          THREE.MathUtils.lerp(0.2, 3.8, travel),
+          THREE.MathUtils.lerp(1.1, 2.2, travel) + Math.sin(travel * Math.PI) * 0.4,
+          THREE.MathUtils.lerp(-3.5, -5.2, travel)
+        );
+        caseCube.rotation.x = t * 1.1;
+        caseCube.rotation.y = t * 1.4;
+        cubeMat.opacity = outcomeWeight * 0.92;
+        officerMat.opacity = outcomeWeight;
+      }
+
       renderer.render(scene, camera);
 
       // Update FPS every ~500ms
@@ -679,6 +769,16 @@ export default function FarmlandCanvas({
       pibLabelMat.dispose();
       staleLabelTex.dispose();
       staleLabelMat.dispose();
+      greenBranchGeo.dispose();
+      greenBranchMat.dispose();
+      amberBranchGeo.dispose();
+      amberBranchMat.dispose();
+      cardGeo.dispose();
+      cardMat.dispose();
+      cubeGeo.dispose();
+      cubeMat.dispose();
+      officerTex.dispose();
+      officerMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);

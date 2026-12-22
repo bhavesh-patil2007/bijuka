@@ -1,6 +1,6 @@
 import type { Language } from '@/lib/i18n';
 
-export type SceneIndex = 0 | 1 | 2 | 3;
+export type SceneIndex = 0 | 1 | 2 | 3 | 4;
 export type VerifySimulation = 'pass' | 'stale' | 'conflict' | 'unsupported';
 
 export interface SourceNodeDef {
@@ -108,6 +108,7 @@ export const SCENE_CAPTIONS = {
     1: { code: '01', en: 'SPEAK', hi: 'बोलें', mr: 'बोला' },
     2: { code: '02', en: 'RETRIEVE', hi: 'खोजें', mr: 'शोध' },
     3: { code: '03', en: 'VERIFY', hi: 'सत्यापन', mr: 'पडताळणी' },
+    4: { code: '04', en: 'OUTCOME', hi: 'परिणाम', mr: 'निष्कर्ष' },
   },
   speak: {
     eyebrow: {
@@ -211,6 +212,60 @@ export const SCENE_CAPTIONS = {
         en: 'Packet dissolves at Gate 1 — nothing passes. Escalated with a Case Packet.',
         hi: 'द्वार 1 पर पैकेट समाप्त — कुछ भी आगे नहीं जाता। केस पैकेट बनता है।',
         mr: 'टप्पा 1 वर पॅकेट थांबते व विरते — काहीही पुढे जात नाही. केस पॅकेट तयार होते.',
+      },
+    },
+  },
+  outcome: {
+    eyebrow: {
+      en: 'Scene 04 · Outcome',
+      hi: 'दृश्य 04 · परिणाम',
+      mr: 'दृश्य 04 · निष्कर्ष',
+    },
+    greenCaption: {
+      en: 'Answer with citation',
+      hi: 'संदर्भ सहित उत्तर',
+      mr: 'संदर्भासह उत्तर',
+    },
+    amberCaption: {
+      en: 'Unsure? A human takes over.',
+      hi: 'संदेह है? एक अधिकारी मदद करेगा।',
+      mr: 'खात्री नाही? एक अधिकारी मदत करतील.',
+    },
+    sampleAnswerSteps: {
+      en: [
+        'Take geotagged photos of damaged crop.',
+        'Report within 72 hours via pmfby.gov.in or helpline 14447.',
+      ],
+      hi: [
+        'क्षतिग्रस्त फसल की जियोटैग की हुई फोटो लें।',
+        '72 घंटे में pmfby.gov.in या 14447 पर सूचना दें।',
+      ],
+      mr: [
+        'नुकसान झालेल्या पिकाचे फोटो घ्या.',
+        '72 तासांत pmfby.gov.in किंवा 14447 वर नोंद करा.',
+      ],
+    },
+    docs: {
+      en: ['Policy receipt', 'Aadhaar', '7/12 & sowing proof'],
+      hi: ['पॉलिसी रसीद', 'आधार', '7/12 व बुवाई प्रमाण'],
+      mr: ['पॉलिसी पावती', 'आधार', '7/12 व पेरणी प्रमाणपत्र'],
+    },
+    casePacket: {
+      scheme: 'KCC (CON-001)',
+      answersGiven: {
+        en: 'Farmer / allied activity: Yes · KYC ready: Yes',
+        hi: 'किसान गतिविधि: हाँ · KYC तैयार: हाँ',
+        mr: 'शेतकरी व्यवसाय: होय · KYC तयार: होय',
+      },
+      missingFacts: {
+        en: 'Bank confirmation for INR 3L vs INR 5L limit',
+        hi: '3 लाख बनाम 5 लाख सीमा की बैंक पुष्टि',
+        mr: '3 लाख विरुद्ध 5 लाख मर्यादेची बँक खात्री',
+      },
+      officerNode: {
+        en: 'KVK / CSC Officer',
+        hi: 'KVK / CSC अधिकारी',
+        mr: 'KVK / CSC अधिकारी',
       },
     },
   },
