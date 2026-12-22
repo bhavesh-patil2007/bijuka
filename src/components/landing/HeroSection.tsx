@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Mic,
   ArrowRight,
@@ -84,9 +85,11 @@ const FLOATING_CITATIONS = [
 
 export function HeroSection() {
   const { lang, theme } = useApp();
+  const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const verifyModeRef = useRef<VerifySimulation>('pass');
+  const [heroQuery, setHeroQuery] = useState('');
 
   const [report, setReport] = useState<QualityReport | null>(null);
   const [stats, setStats] = useState<Scene3DStats | null>(null);
@@ -100,7 +103,10 @@ export function HeroSection() {
   const [dismissedLiteSuggestion, setDismissedLiteSuggestion] = useState(false);
   const lowFpsSinceRef = useRef<number | null>(null);
   const dismissedLiteRef = useRef(false);
-  dismissedLiteRef.current = dismissedLiteSuggestion;
+
+  useEffect(() => {
+    dismissedLiteRef.current = dismissedLiteSuggestion;
+  }, [dismissedLiteSuggestion]);
 
   const setSimMode = (next: VerifySimulation) => {
     verifyModeRef.current = next;
@@ -108,7 +114,10 @@ export function HeroSection() {
   };
 
   useEffect(() => {
-    setReport(detectQualityTier());
+    const id = window.setTimeout(() => {
+      setReport(detectQualityTier());
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -219,6 +228,16 @@ export function HeroSection() {
     setShowLiteSuggestion(false);
     lowFpsSinceRef.current = null;
   }, []);
+
+  const handleHeroSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = heroQuery.trim();
+    router.push(q ? `/copilot?q=${encodeURIComponent(q)}` : '/copilot');
+  };
+
+  const copilotHref = heroQuery.trim()
+    ? `/copilot?q=${encodeURIComponent(heroQuery.trim())}`
+    : '/copilot';
 
   const use3D = report && report.tier !== 'LITE' && !contextLost;
   const activeTierLabel = contextLost
@@ -421,17 +440,34 @@ export function HeroSection() {
                 {UI_COPY.hero.subtitle[lang]}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <Link
-                  href="/copilot"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)] sm:min-h-[52px] sm:px-6"
+              {/* Hero question input deep-linking into /copilot with ?q= prefilled */}
+              <form
+                onSubmit={handleHeroSubmit}
+                className="flex max-w-xl items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/95 p-1.5 shadow-[var(--shadow-soft)] backdrop-blur-md focus-within:border-[var(--primary)]"
+              >
+                <label htmlFor="hero-question-input" className="sr-only">
+                  {UI_COPY.actions.askPlaceholder[lang]}
+                </label>
+                <input
+                  id="hero-question-input"
+                  type="text"
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder={UI_COPY.actions.askPlaceholder[lang]}
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-[var(--primary-ink)] shadow-sm transition-colors hover:bg-[var(--primary-hover)] sm:text-sm"
                 >
                   {UI_COPY.actions.send[lang]}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </form>
 
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
-                  href="/copilot"
+                  href={copilotHref}
                   aria-label="Open voice Copilot"
                   className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)] lg:hidden"
                 >
@@ -441,7 +477,7 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={() => scrollToScene(1)}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/92 px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[52px] sm:px-5"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/92 px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[48px] sm:px-5"
                 >
                   {lang === 'hi'
                     ? 'स्क्रॉल: बोलें → खोजें'
@@ -482,7 +518,7 @@ export function HeroSection() {
                 <span aria-hidden="true" className="absolute h-36 w-36 rounded-full border border-[var(--primary)]/35" />
                 <span aria-hidden="true" className="absolute h-28 w-28 rounded-full bg-[var(--primary)]/12 backdrop-blur-sm" />
                 <Link
-                  href="/copilot"
+                  href={copilotHref}
                   aria-label="Open voice Copilot"
                   className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)] shadow-[var(--shadow-lift)] transition-transform hover:scale-105"
                 >
