@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { TIER_CONFIGS, type QualityTier } from '@/lib/qualityTier';
+import { SOURCE_NODES } from './sceneData';
 
 export interface Scene3DStats {
   tier: Exclude<QualityTier, 'LITE'>;
@@ -11,11 +12,13 @@ export interface Scene3DStats {
   cropInstances: number;
   particles: number;
   geometries: number;
+  fps: number;
 }
 
 interface FarmlandCanvasProps {
   tier: Exclude<QualityTier, 'LITE'>;
   dark: boolean;
+  progressRef: MutableRefObject<number>;
   onStats?: (stats: Scene3DStats) => void;
   onContextLost?: () => void;
 }
@@ -24,7 +27,6 @@ function terrainHeight(x: number, z: number): number {
   const rolling = Math.sin(x * 0.16) * 0.55 + Math.cos(z * 0.19) * 0.45;
   const furrows = Math.sin(x * 2.1 + Math.sin(z * 0.35) * 0.7) * 0.06;
   const terrace = Math.sin(z * 0.09 + x * 0.04) * 0.85;
-  // Subtle valley in center so foreground headline stays airy
   const ridgeBoost = Math.min(1.6, Math.abs(x) * 0.045);
   return rolling + furrows + terrace + ridgeBoost - 1.1;
 }
@@ -48,6 +50,56 @@ function createSoftParticleTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/**
+ * Pure text-only sprite texture (no fake logos).
+ */
+function createTextSpriteTexture(label: string, dark: boolean): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle rounded text pill backing for legibility over sky/fog
+    const padX = 28;
+    ctx.font = '700 44px system-ui, -apple-system, sans-serif';
+    const textWidth = Math.min(440, ctx.measureText(label).width);
+    const boxW = textWidth + padX * 2;
+    const boxH = 84;
+    const x = (canvas.width - boxW) / 2;
+    const y = (canvas.height - boxH) / 2;
+    const r = 24;
+
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + boxW - r, y);
+    ctx.quadraticCurveTo(x + boxW, y, x + boxW, y + r);
+    ctx.lineTo(x + boxW, y + boxH - r);
+    ctx.quadraticCurveTo(x + boxW, y + boxH, x + boxW - r, y + boxH);
+    ctx.lineTo(x + r, y + boxH);
+    ctx.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+
+    ctx.fillStyle = dark ? 'rgba(14, 33, 22, 0.90)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = dark ? 'rgba(34, 197, 94, 0.65)' : 'rgba(22, 101, 52, 0.50)';
+    ctx.stroke();
+
+    ctx.fillStyle = dark ? '#ebf5ed' : '#14532d';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, canvas.width / 2, canvas.height / 2 + 2);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function seededRandom(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
@@ -56,9 +108,15 @@ function seededRandom(seed: number): () => number {
   };
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 export default function FarmlandCanvas({
   tier,
   dark,
+  progressRef,
   onStats,
   onContextLost,
 }: FarmlandCanvasProps) {
@@ -105,14 +163,13 @@ export default function FarmlandCanvas({
 
     const scene = new THREE.Scene();
     const fogColor = new THREE.Color(darkRef.current ? 0x07130c : 0xeaf2e5);
-    const fog = new THREE.FogExp2(fogColor.getHex(), darkRef.current ? 0.042 : 0.036);
-    scene.fog = fog;
+    scene.fog = new THREE.FogExp2(fogColor.getHex(), darkRef.current ? 0.04 : 0.033);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 85);
     camera.position.set(0, 3.3, 12.2);
-    camera.lookAt(0, 0.2, -6);
+    const lookTarget = new THREE.Vector3(0, 0.2, -6);
 
-    // Lighting — soft golden dawn over forest greens
+    // Lighting
     const hemi = new THREE.HemisphereLight(
       darkRef.current ? 0x86efac : 0xf4fae9,
       darkRef.current ? 0x0a1c12 : 0x2d5a34,
@@ -120,7 +177,10 @@ export default function FarmlandCanvas({
     );
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(darkRef.current ? 0xffe4a3 : 0xfff3d1, darkRef.current ? 1.1 : 1.7);
+    const sun = new THREE.DirectionalLight(
+      darkRef.current ? 0xffe4a3 : 0xfff3d1,
+      darkRef.current ? 1.1 : 1.7
+    );
     sun.position.set(8, 11, -6);
     scene.add(sun);
 
@@ -139,22 +199,13 @@ export default function FarmlandCanvas({
       const y = terrainHeight(x, z);
       posAttr.setY(i, y);
 
-      // Furrow stripe blending: rich forest green + warm sunlit ridge tint
       const stripe = (Math.sin(x * 2.1 + Math.sin(z * 0.35) * 0.7) + 1) * 0.5;
       const heightT = THREE.MathUtils.clamp((y + 2.4) / 4.2, 0, 1);
 
       if (darkRef.current) {
-        colorTmp.setHSL(
-          0.35 + stripe * 0.025,
-          0.38 + heightT * 0.08,
-          0.08 + heightT * 0.08 + stripe * 0.03
-        );
+        colorTmp.setHSL(0.35 + stripe * 0.025, 0.38 + heightT * 0.08, 0.08 + heightT * 0.08 + stripe * 0.03);
       } else {
-        colorTmp.setHSL(
-          0.27 + (1 - stripe) * 0.06,
-          0.34 + heightT * 0.08,
-          0.31 + heightT * 0.14 + stripe * 0.05
-        );
+        colorTmp.setHSL(0.27 + (1 - stripe) * 0.06, 0.34 + heightT * 0.08, 0.31 + heightT * 0.14 + stripe * 0.05);
       }
       colors[i * 3] = colorTmp.r;
       colors[i * 3 + 1] = colorTmp.g;
@@ -168,41 +219,22 @@ export default function FarmlandCanvas({
       vertexColors: true,
       roughness: 0.92,
       metalness: 0.02,
-      flatShading: false,
     });
-    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    scene.add(terrainMesh);
+    scene.add(new THREE.Mesh(terrainGeo, terrainMat));
 
-    // 2. Instanced Crops (1 draw call for all stalks!)
-    // Simple tapered 3-sided blade/stalk geometry = minimal triangles, super crisp
+    // 2. Instanced Crops (1 draw call)
     const stalkGeo = new THREE.ConeGeometry(0.085, 0.95, 3, 1);
     stalkGeo.translate(0, 0.475, 0);
-
-    const cropMat = new THREE.MeshStandardMaterial({
-      roughness: 0.78,
-      metalness: 0.04,
-      color: 0xffffff,
-    });
-
+    const cropMat = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0.04, color: 0xffffff });
     const crops = new THREE.InstancedMesh(stalkGeo, cropMat, cfg.cropInstances);
     crops.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     const rand = seededRandom(2027);
     const dummy = new THREE.Object3D();
     const cropColor = new THREE.Color();
-
-    const baseData: Array<{
-      x: number;
-      y: number;
-      z: number;
-      scaleY: number;
-      scaleXZ: number;
-      rotY: number;
-      phase: number;
-    }> = [];
+    const baseData: Array<{ x: number; y: number; z: number; scaleY: number; scaleXZ: number; rotY: number; phase: number }> = [];
 
     for (let i = 0; i < cfg.cropInstances; i++) {
-      // Spread across foreground and mid-hills along field rows
       const x = (rand() - 0.5) * 30;
       const z = 7 - rand() * 24;
       const y = terrainHeight(x, z) - 0.04;
@@ -210,7 +242,6 @@ export default function FarmlandCanvas({
       const scaleXZ = 0.75 + rand() * 0.55;
       const rotY = rand() * Math.PI * 2;
       const phase = rand() * Math.PI * 2;
-
       baseData.push({ x, y, z, scaleY, scaleXZ, rotY, phase });
 
       dummy.position.set(x, y, z);
@@ -219,21 +250,17 @@ export default function FarmlandCanvas({
       dummy.updateMatrix();
       crops.setMatrixAt(i, dummy.matrix);
 
-      // Blend forest green & harvest wheat-gold stalks
       const golden = rand() > 0.68;
-      if (golden) {
-        cropColor.setHex(darkRef.current ? 0xcab058 : 0xd4a93a);
-      } else {
-        cropColor.setHex(darkRef.current ? 0x2f855a : 0x2b7a42);
-      }
+      cropColor.setHex(
+        golden ? (darkRef.current ? 0xcab058 : 0xd4a93a) : darkRef.current ? 0x2f855a : 0x2b7a42
+      );
       crops.setColorAt(i, cropColor);
     }
-
     crops.instanceMatrix.needsUpdate = true;
     if (crops.instanceColor) crops.instanceColor.needsUpdate = true;
     scene.add(crops);
 
-    // 3. Soft Floating Mist / Pollen Particles (1 draw call)
+    // 3. Soft Particles (1 draw call)
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(cfg.particleCount * 3);
     const pSpeed = new Float32Array(cfg.particleCount);
@@ -247,7 +274,6 @@ export default function FarmlandCanvas({
       pPhase[i] = rand() * Math.PI * 2;
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-
     const pTex = createSoftParticleTexture();
     const pMat = new THREE.PointsMaterial({
       map: pTex,
@@ -257,8 +283,64 @@ export default function FarmlandCanvas({
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
+    scene.add(new THREE.Points(pGeo, pMat));
+
+    // 4. Scene 1 (SPEAK): Concentric acoustic voice wave rings (3 lightweight rings)
+    const speakGroup = new THREE.Group();
+    speakGroup.position.set(0, 1.05, -2.0);
+    const ringGeo = new THREE.TorusGeometry(1.0, 0.025, 6, 48);
+    const ringMats: THREE.MeshBasicMaterial[] = [];
+    const ringMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: darkRef.current ? 0x4ade80 : 0x166534,
+        transparent: true,
+        opacity: 0,
+      });
+      const mesh = new THREE.Mesh(ringGeo, mat);
+      speakGroup.add(mesh);
+      ringMats.push(mat);
+      ringMeshes.push(mesh);
+    }
+    scene.add(speakGroup);
+
+    // 5. Scene 2 (RETRIEVE): Pure text sprites (PIB, RBI, ICAR, IMD, Scheme portals) + beam lines
+    const retrieveGroup = new THREE.Group();
+    const spriteTextures: THREE.CanvasTexture[] = [];
+    const spriteMats: THREE.SpriteMaterial[] = [];
+    const spriteObjects: THREE.Sprite[] = [];
+    const linePositions: number[] = [];
+    const hub = new THREE.Vector3(0, 0.9, -2.8);
+
+    SOURCE_NODES.forEach((node) => {
+      const tex = createTextSpriteTexture(node.label, darkRef.current);
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0,
+        depthTest: false,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.position.set(node.worldPos[0], node.worldPos[1], node.worldPos[2]);
+      sprite.scale.set(2.55, 0.64, 1);
+      retrieveGroup.add(sprite);
+
+      spriteTextures.push(tex);
+      spriteMats.push(mat);
+      spriteObjects.push(sprite);
+
+      linePositions.push(hub.x, hub.y, hub.z, node.worldPos[0], node.worldPos[1], node.worldPos[2]);
+    });
+
+    const beamGeo = new THREE.BufferGeometry();
+    beamGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+    const beamMat = new THREE.LineBasicMaterial({
+      color: darkRef.current ? 0x22c55e : 0x166534,
+      transparent: true,
+      opacity: 0,
+    });
+    retrieveGroup.add(new THREE.LineSegments(beamGeo, beamMat));
+    scene.add(retrieveGroup);
 
     const onPointerMove = (e: PointerEvent) => {
       const rect = host.getBoundingClientRect();
@@ -277,20 +359,53 @@ export default function FarmlandCanvas({
     };
     window.addEventListener('resize', onResize, { passive: true });
 
+    // Camera keyframes for Scenes 0, 1, 2
+    const cam0 = new THREE.Vector3(0, 3.3, 12.2);
+    const cam1 = new THREE.Vector3(1.6, 2.25, 7.6);
+    const cam2 = new THREE.Vector3(-0.8, 3.85, 8.6);
+    const look0 = new THREE.Vector3(0, 0.2, -6);
+    const look1 = new THREE.Vector3(0, 1.0, -2.5);
+    const look2 = new THREE.Vector3(0, 2.2, -5.6);
+    const desiredCam = new THREE.Vector3();
+    const desiredLook = new THREE.Vector3();
+
     const clock = new THREE.Clock();
     let rafId = 0;
-    let statsSent = false;
+    let smoothedProgress = progressRef.current;
+
+    // Rolling FPS meter
+    let frameCount = 0;
+    let fpsAccum = 0;
+    let currentFps = 0;
+    let lastReportTime = performance.now();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const t = clock.elapsedTime;
 
-      // Smooth pointer parallax
-      const targetX = pointerRef.current.x * 0.9;
-      const targetY = 3.3 - pointerRef.current.y * 0.38;
-      camera.position.x += (targetX - camera.position.x) * 0.04;
-      camera.position.y += (targetY - camera.position.y) * 0.04;
-      camera.lookAt(pointerRef.current.x * 0.35, 0.25, -6);
+      // Smoothly follow scroll progress
+      smoothedProgress += (progressRef.current - smoothedProgress) * 0.08;
+      const p = smoothedProgress;
+
+      // Camera scrubbing across Scene 0 -> Scene 1 -> Scene 2
+      if (p <= 0.5) {
+        const s = smoothstep(0.0, 0.5, p);
+        desiredCam.lerpVectors(cam0, cam1, s);
+        desiredLook.lerpVectors(look0, look1, s);
+      } else {
+        const s = smoothstep(0.5, 1.0, p);
+        desiredCam.lerpVectors(cam1, cam2, s);
+        desiredLook.lerpVectors(look1, look2, s);
+      }
+
+      const px = pointerRef.current.x * 0.75;
+      const py = pointerRef.current.y * 0.3;
+      camera.position.x += (desiredCam.x + px - camera.position.x) * 0.08;
+      camera.position.y += (desiredCam.y - py - camera.position.y) * 0.08;
+      camera.position.z += (desiredCam.z - camera.position.z) * 0.08;
+      lookTarget.lerp(desiredLook, 0.08);
+      camera.lookAt(lookTarget.x + px * 0.25, lookTarget.y, lookTarget.z);
 
       // Gentle wind sway on instanced crops
       for (let i = 0; i < cfg.cropInstances; i++) {
@@ -313,10 +428,38 @@ export default function FarmlandCanvas({
       }
       pGeo.attributes.position.needsUpdate = true;
 
+      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.48)
+      const speakWeight = smoothstep(0.18, 0.38, p) * (1 - smoothstep(0.62, 0.80, p));
+      speakGroup.visible = speakWeight > 0.01;
+      for (let i = 0; i < ringMeshes.length; i++) {
+        const pulse = ((t * 0.65 + i * 0.33) % 1);
+        const s = 0.65 + pulse * 2.2;
+        ringMeshes[i].scale.set(s, s, 1);
+        ringMats[i].opacity = speakWeight * (1 - pulse) * 0.55;
+      }
+
+      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (ramps from p = 0.58 -> 1.0)
+      const retrieveWeight = smoothstep(0.58, 0.78, p);
+      retrieveGroup.visible = retrieveWeight > 0.01;
+      beamMat.opacity = retrieveWeight * (darkRef.current ? 0.55 : 0.42);
+      for (let i = 0; i < spriteObjects.length; i++) {
+        const base = SOURCE_NODES[i].worldPos;
+        spriteObjects[i].position.y = base[1] + Math.sin(t * 1.1 + i * 0.9) * 0.11;
+        spriteMats[i].opacity = retrieveWeight;
+      }
+
       renderer.render(scene, camera);
 
-      if (!statsSent) {
-        statsSent = true;
+      // Update FPS every ~500ms
+      frameCount += 1;
+      fpsAccum += dt;
+      const now = performance.now();
+      if (now - lastReportTime >= 500) {
+        currentFps = Math.round(frameCount / Math.max(fpsAccum, 0.001));
+        frameCount = 0;
+        fpsAccum = 0;
+        lastReportTime = now;
+
         const stats: Scene3DStats = {
           tier,
           drawCalls: renderer.info.render.calls,
@@ -324,6 +467,7 @@ export default function FarmlandCanvas({
           cropInstances: cfg.cropInstances,
           particles: cfg.particleCount,
           geometries: renderer.info.memory.geometries,
+          fps: currentFps,
         };
         (window as unknown as { __BIJUKA_3D_STATS__?: Scene3DStats }).__BIJUKA_3D_STATS__ = stats;
         onStats?.(stats);
@@ -344,12 +488,18 @@ export default function FarmlandCanvas({
       pGeo.dispose();
       pMat.dispose();
       pTex.dispose();
+      ringGeo.dispose();
+      ringMats.forEach((m) => m.dispose());
+      spriteTextures.forEach((tx) => tx.dispose());
+      spriteMats.forEach((m) => m.dispose());
+      beamGeo.dispose();
+      beamMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
       }
     };
-  }, [tier, dark, onStats, onContextLost]);
+  }, [tier, dark, progressRef, onStats, onContextLost]);
 
   return (
     <div

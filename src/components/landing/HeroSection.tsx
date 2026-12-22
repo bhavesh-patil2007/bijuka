@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Layers,
   ZapOff,
+  Calendar,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { UI_COPY } from '@/lib/i18n';
@@ -21,6 +22,11 @@ import {
   type QualityReport,
 } from '@/lib/qualityTier';
 import { LiteFallback } from '@/components/hero3d/LiteFallback';
+import {
+  SCENE_CAPTIONS,
+  SOURCE_NODES,
+  type SceneIndex,
+} from '@/components/hero3d/sceneData';
 import type { Scene3DStats } from '@/components/hero3d/FarmlandCanvas';
 
 const FarmlandCanvas = dynamic(() => import('@/components/hero3d/FarmlandCanvas'), {
@@ -60,14 +66,42 @@ const FLOATING_CITATIONS = [
 
 export function HeroSection() {
   const { lang, theme } = useApp();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(0);
+
   const [report, setReport] = useState<QualityReport | null>(null);
   const [stats, setStats] = useState<Scene3DStats | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [activeScene, setActiveScene] = useState<SceneIndex>(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSourceId, setActiveSourceId] = useState<string>(SOURCE_NODES[0].id);
 
   useEffect(() => {
-    const r = detectQualityTier();
-    setReport(r);
+    setReport(detectQualityTier());
+  }, []);
+
+  // Scroll-scrubbed progress (0 -> 1 across the 3-scene stage)
+  useEffect(() => {
+    const onScroll = () => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
+      const p = Math.min(1, Math.max(0, -rect.top / totalScrollable));
+      progressRef.current = p;
+      setScrollProgress(p);
+      const scene: SceneIndex = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      setActiveScene((prev) => (prev === scene ? prev : scene));
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -82,6 +116,15 @@ export function HeroSection() {
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
+
+  const scrollToScene = (scene: SceneIndex) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
+    const targetP = scene === 0 ? 0 : scene === 1 ? 0.5 : 0.96;
+    const top = el.offsetTop + totalScrollable * targetP;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
 
   const handleToggleLite = () => {
     if (!report) return;
@@ -115,180 +158,361 @@ export function HeroSection() {
     ? '3D · MEDIUM'
     : 'LITE MODE';
 
+  const activeSource = SOURCE_NODES.find((s) => s.id === activeSourceId) || SOURCE_NODES[0];
+
   return (
-    <section
-      aria-label="Hero"
-      className="relative min-h-[640px] w-full overflow-hidden border-b border-[var(--border)] bg-[#eaf2e5] dark:bg-[#07130c] sm:min-h-[700px]"
-    >
-      {/* Background layer: procedural 3D farmland or LITE CSS/SVG parallax */}
-      {use3D ? (
-        <FarmlandCanvas
-          tier={report.tier as 'HIGH' | 'MEDIUM'}
-          dark={theme === 'dark'}
-          onStats={setStats}
-          onContextLost={handleContextLost}
+    <div ref={stageRef} className="relative h-[270vh] w-full border-b border-[var(--border)]">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
+        {/* Background: 3D procedural farmland (scroll-scrubbed) or matching LITE CSS/SVG fallback */}
+        {use3D ? (
+          <FarmlandCanvas
+            tier={report.tier as 'HIGH' | 'MEDIUM'}
+            dark={theme === 'dark'}
+            progressRef={progressRef}
+            onStats={setStats}
+            onContextLost={handleContextLost}
+          />
+        ) : (
+          <LiteFallback activeScene={activeScene} progress={scrollProgress} />
+        )}
+
+        {/* Scrim for guaranteed WCAG AA contrast on DOM captions */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f6f8f4]/82 via-[#f6f8f4]/38 to-[#f6f8f4]/20 dark:from-[#07130c]/88 dark:via-[#07130c]/52 dark:to-[#07130c]/30"
         />
-      ) : (
-        <LiteFallback />
-      )}
 
-      {/* Subtle top-left scrim for guaranteed WCAG contrast on DOM copy */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f6f8f4]/80 via-[#f6f8f4]/40 to-transparent dark:from-[#07130c]/85 dark:via-[#07130c]/55 dark:to-transparent"
-      />
-
-      {/* Top utility bar inside Scene 0: tier badge + Skip 3D / Lite mode button */}
-      <div className="relative z-20 mx-auto flex max-w-[1200px] items-center justify-end gap-2 px-4 pt-4">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-[11px] font-mono font-semibold text-[var(--fg-muted)] backdrop-blur-md"
-          title={report ? `Reasons: ${report.reasons.join(', ')}` : 'Detecting quality tier'}
-        >
-          <Layers className="h-3 w-3 text-[var(--primary)]" />
-          {activeTierLabel}
-          {stats ? ` · ${stats.drawCalls} dc · ${stats.triangles} tris` : ''}
-        </span>
-
-        <button
-          type="button"
-          onClick={handleToggleLite}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass)] px-3.5 py-1 text-xs font-semibold text-[var(--fg)] backdrop-blur-md transition-colors hover:border-[var(--primary)]"
-        >
-          <ZapOff className="h-3.5 w-3.5 text-[var(--primary)]" />
-          {report?.tier === 'LITE' && report.overridden ? 'Enable 3D view' : 'Skip 3D / Lite mode'}
-        </button>
-      </div>
-
-      {/* Main DOM content above the canvas */}
-      <div className="relative z-10 mx-auto grid max-w-[1200px] items-center gap-10 px-4 pb-16 pt-8 sm:pb-20 sm:pt-12 lg:grid-cols-12">
-        {/* Left: Headline, Subhead, CTA */}
-        <div className="space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)] backdrop-blur-md">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            {UI_COPY.hero.badge[lang]}
-          </div>
-
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-[var(--fg)] sm:text-6xl">
-            {UI_COPY.hero.title[lang]}
-          </h1>
-
-          <p className="max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
-            {UI_COPY.hero.subtitle[lang]}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/copilot"
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-6 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)]"
-            >
-              Verify &amp; Ask
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-
-            <a
-              href="#how-it-works"
-              className="inline-flex min-h-[52px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-glass)] px-5 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)]"
-            >
-              See how it&apos;s verified
-            </a>
-          </div>
-
-          <div className="flex flex-wrap gap-2 pt-1">
-            {['Official sources only', 'Abstain-first', 'Rules decide eligibility'].map((chip) => (
-              <span
-                key={chip}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)] backdrop-blur-md"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[var(--primary)]" />
-                {chip}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Right: Mic Orb with ripple rings + Floating Citation Cards with pointer parallax */}
-        <div className="relative flex min-h-[300px] items-center justify-center lg:col-span-6 lg:min-h-[380px]">
-          {/* Concentric ripple rings + Mic Orb */}
-          <div
-            className="relative flex items-center justify-center transition-transform duration-300 ease-out"
-            style={{ transform: `translate3d(${parallax.x * 0.45}px, ${parallax.y * 0.45}px, 0)` }}
+        {/* Top utility bar: Tier + draw calls + triangles + FPS + Skip 3D / Lite mode */}
+        <div className="relative z-30 mx-auto flex max-w-[1200px] flex-wrap items-center justify-end gap-2 px-4 pt-3 sm:pt-4">
+          <span
+            data-testid="tier-badge"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-[11px] font-mono font-semibold text-[var(--fg-muted)] backdrop-blur-md"
+            title={report ? `Reasons: ${report.reasons.join(', ')}` : 'Detecting quality tier'}
           >
-            <span
-              aria-hidden="true"
-              className="absolute h-44 w-44 rounded-full border border-[var(--primary)]/25 animate-ping [animation-duration:3.2s]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute h-36 w-36 rounded-full border border-[var(--primary)]/35"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute h-28 w-28 rounded-full bg-[var(--primary)]/12 backdrop-blur-sm"
-            />
-            <Link
-              href="/copilot"
-              aria-label="Open voice Copilot"
-              className="relative z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)] shadow-[var(--shadow-lift)] transition-transform hover:scale-105"
-            >
-              <Mic className="h-8 w-8" />
-            </Link>
-          </div>
+            <Layers className="h-3 w-3 text-[var(--primary)]" />
+            {activeTierLabel}
+            {stats ? ` · ${stats.drawCalls} dc · ${stats.triangles} tris · ${stats.fps} fps` : ''}
+          </span>
 
-          {/* Floating citation cards (desktop layered, mobile stacked cleanly below) */}
-          <div className="hidden lg:block">
-            {FLOATING_CITATIONS.map((c, idx) => (
-              <div
-                key={c.id}
-                className={`absolute ${c.pos} w-[235px] rounded-2xl border border-[var(--border)] bg-[var(--surface-glass)] p-3.5 shadow-[var(--shadow-soft)] backdrop-blur-xl transition-transform duration-300 ease-out`}
-                style={{
-                  transform: `translate3d(${parallax.x * (idx === 1 ? -0.55 : 0.75)}px, ${
-                    parallax.y * (idx === 0 ? -0.5 : 0.65)
-                  }px, 0)`,
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--fg)]">
-                    {c.title}
-                    <ExternalLink className="h-3 w-3 text-[var(--primary)]" />
-                  </span>
-                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${c.badgeClass}`}>
-                    {c.badge === 'VERIFIED' ? (
-                      <CheckCircle2 className="h-2.5 w-2.5" />
-                    ) : (
-                      <AlertTriangle className="h-2.5 w-2.5" />
-                    )}
-                    {c.badge}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">{c.note}</p>
-                <div className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
-                  Updated: {c.date}
-                </div>
-              </div>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={handleToggleLite}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass)] px-3.5 py-1 text-xs font-semibold text-[var(--fg)] backdrop-blur-md transition-colors hover:border-[var(--primary)]"
+          >
+            <ZapOff className="h-3.5 w-3.5 text-[var(--primary)]" />
+            {report?.tier === 'LITE' && report.overridden ? 'Enable 3D view' : 'Skip 3D / Lite mode'}
+          </button>
         </div>
 
-        {/* Mobile citation cards strip (360px friendly) */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:hidden">
-          {FLOATING_CITATIONS.map((c) => (
+        {/* Side Progress Rail (00 HERO · 01 SPEAK · 02 RETRIEVE) */}
+        <aside
+          aria-label="Scene progress"
+          className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 md:flex lg:right-5"
+        >
+          <div className="relative flex flex-col items-end gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-glass)] px-2.5 py-3 backdrop-blur-xl shadow-sm">
+            {/* Vertical progress track */}
             <div
-              key={c.id}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-glass)] p-3 backdrop-blur-md"
+              aria-hidden="true"
+              className="absolute right-[15px] top-6 bottom-6 w-[2px] rounded-full bg-[var(--border)]"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[var(--fg)]">{c.title}</span>
-                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${c.badgeClass}`}>
-                  {c.badge}
-                </span>
+              <div
+                className="w-full rounded-full bg-[var(--primary)] transition-all duration-150"
+                style={{ height: `${Math.round(scrollProgress * 100)}%` }}
+              />
+            </div>
+
+            {([0, 1, 2] as SceneIndex[]).map((idx) => {
+              const info = SCENE_CAPTIONS.rail[idx];
+              const isActive = activeScene === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => scrollToScene(idx)}
+                  aria-current={isActive ? 'step' : undefined}
+                  className="relative z-10 flex items-center gap-2 text-[11px] font-bold transition-colors"
+                >
+                  <span
+                    className={`transition-colors ${
+                      isActive ? 'text-[var(--primary)]' : 'text-[var(--fg-subtle)]'
+                    }`}
+                  >
+                    {info[lang]}
+                  </span>
+                  <span
+                    className={`flex h-3 w-3 items-center justify-center rounded-full border-2 transition-all ${
+                      isActive
+                        ? 'scale-125 border-[var(--primary)] bg-[var(--primary)]'
+                        : 'border-[var(--border-strong)] bg-[var(--surface)]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Mobile compact scene stepper pill */}
+        <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] items-center justify-center gap-1.5 px-4 md:hidden">
+          {([0, 1, 2] as SceneIndex[]).map((idx) => {
+            const info = SCENE_CAPTIONS.rail[idx];
+            const isActive = activeScene === idx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => scrollToScene(idx)}
+                className={`rounded-full border px-3 py-1 text-[10px] font-bold transition-colors ${
+                  isActive
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-ink)]'
+                    : 'border-[var(--border)] bg-[var(--surface-glass)] text-[var(--fg-muted)] backdrop-blur-md'
+                }`}
+              >
+                {info.code} · {info[lang]}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Scene layers inside sticky viewport */}
+        <div className="relative z-10 mx-auto flex h-[calc(100%-78px)] max-w-[1200px] items-center px-4">
+          {/* SCENE 0: HERO */}
+          <div
+            aria-hidden={activeScene !== 0}
+            className={`absolute inset-x-4 grid items-center gap-6 transition-all duration-500 ease-out lg:grid-cols-12 lg:gap-10 ${
+              activeScene === 0
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none -translate-y-8 opacity-0'
+            }`}
+          >
+            <div className="space-y-4 sm:space-y-5 lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)] backdrop-blur-md">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {UI_COPY.hero.badge[lang]}
               </div>
-              <p className="mt-1 text-[11px] text-[var(--fg-muted)]">
-                {c.note} · <span className="font-mono">{c.date}</span>
+
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.08] tracking-tight text-[var(--fg)] sm:text-5xl lg:text-6xl">
+                {UI_COPY.hero.title[lang]}
+              </h1>
+
+              <p className="max-w-xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base lg:text-lg">
+                {UI_COPY.hero.subtitle[lang]}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/copilot"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)] sm:min-h-[52px] sm:px-6"
+                >
+                  Verify &amp; Ask
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToScene(1)}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-glass)] px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[52px] sm:px-5"
+                >
+                  Scroll: Speak → Retrieve
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {['Official sources only', 'Abstain-first', 'Rules decide eligibility'].map((chip) => (
+                  <span
+                    key={chip}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-[11px] font-medium text-[var(--fg-muted)] backdrop-blur-md sm:text-xs"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--primary)]" />
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative hidden min-h-[340px] items-center justify-center lg:col-span-6 lg:flex">
+              {/* Mic orb with ripple rings */}
+              <div
+                className="relative flex items-center justify-center transition-transform duration-300 ease-out"
+                style={{ transform: `translate3d(${parallax.x * 0.45}px, ${parallax.y * 0.45}px, 0)` }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute h-44 w-44 rounded-full border border-[var(--primary)]/25 animate-ping [animation-duration:3.2s]"
+                />
+                <span aria-hidden="true" className="absolute h-36 w-36 rounded-full border border-[var(--primary)]/35" />
+                <span aria-hidden="true" className="absolute h-28 w-28 rounded-full bg-[var(--primary)]/12 backdrop-blur-sm" />
+                <Link
+                  href="/copilot"
+                  aria-label="Open voice Copilot"
+                  className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)] shadow-[var(--shadow-lift)] transition-transform hover:scale-105"
+                >
+                  <Mic className="h-8 w-8" />
+                </Link>
+              </div>
+
+              {FLOATING_CITATIONS.map((c, idx) => (
+                <div
+                  key={c.id}
+                  className={`absolute ${c.pos} w-[230px] rounded-2xl border border-[var(--border)] bg-[var(--surface-glass)] p-3.5 shadow-[var(--shadow-soft)] backdrop-blur-xl transition-transform duration-300 ease-out`}
+                  style={{
+                    transform: `translate3d(${parallax.x * (idx === 1 ? -0.55 : 0.75)}px, ${
+                      parallax.y * (idx === 0 ? -0.5 : 0.65)
+                    }px, 0)`,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--fg)]">
+                      {c.title}
+                      <ExternalLink className="h-3 w-3 text-[var(--primary)]" />
+                    </span>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${c.badgeClass}`}>
+                      {c.badge === 'VERIFIED' ? (
+                        <CheckCircle2 className="h-2.5 w-2.5" />
+                      ) : (
+                        <AlertTriangle className="h-2.5 w-2.5" />
+                      )}
+                      {c.badge}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">{c.note}</p>
+                  <div className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
+                    Updated: {c.date}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* SCENE 1: SPEAK */}
+          <div
+            aria-hidden={activeScene !== 1}
+            className={`absolute inset-x-4 mx-auto max-w-2xl text-center transition-all duration-500 ease-out ${
+              activeScene === 1
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : activeScene < 1
+                ? 'pointer-events-none translate-y-10 opacity-0'
+                : 'pointer-events-none -translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="glass-card rounded-[2rem] p-6 sm:p-10 space-y-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+                <Mic className="h-3.5 w-3.5" />
+                {SCENE_CAPTIONS.speak.eyebrow[lang]}
+              </span>
+
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-4xl">
+                {SCENE_CAPTIONS.speak.title[lang]}
+              </h2>
+
+              <p className="text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
+                {SCENE_CAPTIONS.speak.body[lang]}
+              </p>
+
+              {/* Animated voice waveform bars */}
+              <div aria-hidden="true" className="flex items-center justify-center gap-1.5 py-1">
+                {[18, 34, 48, 28, 42, 52, 30, 44, 22, 36, 18].map((h, i) => (
+                  <span
+                    key={i}
+                    className="w-1.5 rounded-full bg-[var(--primary)]/80"
+                    style={{
+                      height: `${h}px`,
+                      opacity: 0.45 + (i % 3) * 0.2,
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div className="mx-auto inline-block rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--fg)]">
+                {SCENE_CAPTIONS.speak.sampleQuery[lang]}
+              </div>
+
+              <p className="text-xs font-medium text-[var(--fg-subtle)]">
+                {SCENE_CAPTIONS.speak.fallbackNote[lang]}
               </p>
             </div>
-          ))}
+          </div>
+
+          {/* SCENE 2: RETRIEVE (Text-only source nodes + sample-date tooltips) */}
+          <div
+            aria-hidden={activeScene !== 2}
+            className={`absolute inset-x-4 mx-auto max-w-3xl transition-all duration-500 ease-out ${
+              activeScene === 2
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5">
+              <div className="text-center space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {SCENE_CAPTIONS.retrieve.eyebrow[lang]}
+                </span>
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-4xl">
+                  {SCENE_CAPTIONS.retrieve.title[lang]}
+                </h2>
+                <p className="mx-auto max-w-2xl text-xs leading-relaxed text-[var(--fg-muted)] sm:text-sm">
+                  {SCENE_CAPTIONS.retrieve.body[lang]}
+                </p>
+              </div>
+
+              {/* 5 pure-text source node buttons (no fake logos) */}
+              <div
+                className="flex flex-wrap items-center justify-center gap-2"
+                role="tablist"
+                aria-label="Official source nodes"
+              >
+                {SOURCE_NODES.map((node) => {
+                  const selected = node.id === activeSourceId;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onMouseEnter={() => setActiveSourceId(node.id)}
+                      onFocus={() => setActiveSourceId(node.id)}
+                      onClick={() => setActiveSourceId(node.id)}
+                      className={`min-h-[42px] rounded-xl border px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                        selected
+                          ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-ink)] shadow-sm'
+                          : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--primary)]'
+                      }`}
+                    >
+                      {node.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Source Tooltip showing sample date explicitly labelled "sample" */}
+              <div
+                role="tooltip"
+                className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-[var(--fg)]">
+                      {activeSource.label} — {activeSource.fullName[lang]}
+                    </div>
+                    <p className="mt-0.5 text-xs text-[var(--fg-muted)]">
+                      {activeSource.note[lang]}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-[var(--accent-soft)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent)]">
+                    <Calendar className="h-3 w-3" />
+                    {activeSource.sampleDate} · {activeSource.sampleLabel[lang]}
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-center text-[11px] text-[var(--fg-subtle)]">
+                {SCENE_CAPTIONS.retrieve.tooltipHint[lang]}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

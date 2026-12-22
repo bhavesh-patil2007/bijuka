@@ -1,12 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { SceneIndex } from './sceneData';
+
+interface LiteFallbackProps {
+  activeScene?: SceneIndex;
+  progress?: number;
+}
 
 /**
- * Zero-WebGL CSS/SVG parallax farmland fallback for LITE mode, Save-Data,
- * prefers-reduced-motion, low-memory devices, or user "Skip 3D / Lite mode".
+ * Zero-WebGL CSS/SVG parallax farmland fallback matching Scene 0 (HERO),
+ * Scene 1 (SPEAK acoustic rings), and Scene 2 (RETRIEVE arc beams).
  */
-export function LiteFallback() {
+export function LiteFallback({ activeScene = 0, progress = 0 }: LiteFallbackProps) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -22,6 +28,8 @@ export function LiteFallback() {
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
+  const hillShift = progress * 24;
+
   return (
     <div
       aria-hidden="true"
@@ -29,16 +37,48 @@ export function LiteFallback() {
     >
       {/* Subtle sun glow */}
       <div
-        className="absolute right-[14%] top-[8%] h-56 w-56 rounded-full bg-[#eab308]/18 blur-[70px] dark:bg-[#22c55e]/14"
-        style={{ transform: `translate3d(${offset.x * -0.4}px, ${offset.y * -0.3}px, 0)` }}
+        className="absolute right-[14%] top-[8%] h-56 w-56 rounded-full bg-[#eab308]/18 blur-[70px] dark:bg-[#22c55e]/14 transition-transform duration-500"
+        style={{
+          transform: `translate3d(${offset.x * -0.4}px, ${offset.y * -0.3 + hillShift * 0.5}px, 0)`,
+        }}
       />
+
+      {/* Scene 1 (SPEAK) SVG concentric voice rings */}
+      <div
+        className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${
+          activeScene === 1 ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="relative flex items-center justify-center">
+          <span className="h-56 w-56 rounded-full border-2 border-[#166534]/20 dark:border-[#22c55e]/25" />
+          <span className="absolute h-80 w-80 rounded-full border border-[#166534]/15 dark:border-[#22c55e]/20" />
+          <span className="absolute h-[26rem] w-[26rem] rounded-full border border-[#166534]/10 dark:border-[#22c55e]/12" />
+        </div>
+      </div>
+
+      {/* Scene 2 (RETRIEVE) SVG connection lines arc */}
+      <svg
+        viewBox="0 0 1200 500"
+        preserveAspectRatio="none"
+        className={`absolute inset-x-0 top-12 h-[60%] w-full transition-opacity duration-500 ${
+          activeScene === 2 ? 'opacity-65' : 'opacity-0'
+        }`}
+      >
+        <line x1="600" y1="420" x2="220" y2="170" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
+        <line x1="600" y1="420" x2="410" y2="115" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
+        <line x1="600" y1="420" x2="600" y2="95" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
+        <line x1="600" y1="420" x2="790" y2="115" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
+        <line x1="600" y1="420" x2="980" y2="170" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="5 5" />
+      </svg>
 
       {/* Terraced SVG farmland hills (3 parallax layers) */}
       <svg
         viewBox="0 0 1440 360"
         preserveAspectRatio="none"
         className="absolute bottom-0 left-0 h-[56%] w-full transition-transform duration-300 ease-out"
-        style={{ transform: `translate3d(${offset.x * -0.35}px, ${offset.y * 0.2}px, 0)` }}
+        style={{
+          transform: `translate3d(${offset.x * -0.35}px, ${offset.y * 0.2 + hillShift * 0.4}px, 0)`,
+        }}
       >
         <path
           d="M0,150 C260,80 540,195 820,125 C1090,60 1280,150 1440,105 L1440,360 L0,360 Z"
@@ -50,7 +90,9 @@ export function LiteFallback() {
         viewBox="0 0 1440 320"
         preserveAspectRatio="none"
         className="absolute bottom-0 left-0 h-[44%] w-full transition-transform duration-300 ease-out"
-        style={{ transform: `translate3d(${offset.x * -0.7}px, ${offset.y * 0.35}px, 0)` }}
+        style={{
+          transform: `translate3d(${offset.x * -0.7}px, ${offset.y * 0.35 + hillShift * 0.7}px, 0)`,
+        }}
       >
         <path
           d="M0,115 C310,180 610,55 940,130 C1180,180 1330,90 1440,115 L1440,320 L0,320 Z"
@@ -62,13 +104,14 @@ export function LiteFallback() {
         viewBox="0 0 1440 260"
         preserveAspectRatio="none"
         className="absolute bottom-0 left-0 h-[32%] w-full transition-transform duration-300 ease-out"
-        style={{ transform: `translate3d(${offset.x * -1.05}px, ${offset.y * 0.5}px, 0)` }}
+        style={{
+          transform: `translate3d(${offset.x * -1.05}px, ${offset.y * 0.5 + hillShift}px, 0)`,
+        }}
       >
         <path
           d="M0,85 C280,135 580,40 880,105 C1150,160 1320,70 1440,95 L1440,260 L0,260 Z"
           className="fill-[#2f6e3f]/45 dark:fill-[#0e2d1b]/95"
         />
-        {/* Subtle contour furrow lines */}
         <path
           d="M0,140 C320,175 680,95 1020,148 C1220,175 1350,130 1440,140"
           fill="none"
