@@ -1,0 +1,55 @@
+name: Bijuka CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Validate YAML rules against JSON Schema (fails if clause lacks source_id)
+        run: python scripts/validate_rules.py
+
+      - name: List unverified YAML clauses (informational)
+        run: python scripts/list_unverified_clauses.py
+
+      - name: Run pytest unit and API tests
+        run: pytest backend/tests -v
+
+      - name: Run 150-question golden evaluation regression gate
+        run: python eval/run_eval.py --fail-below-citation-precision 0.90 --max-invented-eligibility 0.0
+
+  frontend-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies and build PWA
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build

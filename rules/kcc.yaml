@@ -1,114 +1,79 @@
-id: kcc
-version: "2026.1"
-name:
-  en: "Kisan Credit Card (KCC)"
-  hi: "किसान क्रेडिट कार्ड (KCC)"
-  mr: "किसान क्रेडिट कार्ड (KCC)"
-benefit:
-  en: "Short-term working capital for crops, animal husbandry, and fisheries at subsidized interest rates under MISS (see conflict note on INR 3L vs INR 5L limit)."
-  hi: "फसल, पशुपालन और मत्स्य पालन के लिए रियायती ब्याज दर पर अल्पकालिक कार्यशील पूंजी ऋण (3 लाख बनाम 5 लाख रुपये की सीमा पर विरोध नोट देखें)।"
-  mr: "पिके, पशुपालन आणि मत्स्यव्यवसायासाठी सवलतीच्या व्याजदरात अल्पमुदतीचे खेळते भांडवल कर्ज (3 लाख विरुद्ध 5 लाख मर्यादा विरोधाभास नोंद पहा)."
-portal_url: "https://www.myscheme.gov.in/schemes/kcc"
-source_title: "RBI Circular RBI/2025-26/193 (13 Jan 2026) & PIB Backgrounder (11 Mar 2026)"
-last_updated: "2026-03-11"
-stale_threshold_days: 365
-conflict_alert:
-  id: "CON-001"
-  summary:
-    en: "Official sources cite two different KCC limits: INR 3 lakh (RBI/2025-26/193, MISS FY 2025-26, dated 13 Jan 2026) vs INR 5 lakh (PIB Backgrounder, dated 11 Mar 2026). Conditions attached to each limit should be confirmed with your bank branch or KVK officer."
-    hi: "आधिकारिक स्रोतों में KCC की दो अलग-अलग सीमाएं दी गई हैं: 3 लाख रुपये (RBI परिपत्र RBI/2025-26/193, दिनांक 13 जनवरी 2026) बनाम 5 लाख रुपये (PIB बैकग्राउंडर, दिनांक 11 मार्च 2026)। प्रत्येक सीमा की शर्तें अपनी बैंक शाखा या KVK अधिकारी से सत्यापित करें।"
-    mr: "अधिकृत स्रोतांमध्ये KCC च्या दोन वेगवेगळ्या मर्यादा आहेत: 3 लाख रुपये (RBI परिपत्रक RBI/2025-26/193, 13 जानेवारी 2026) विरुद्ध 5 लाख रुपये (PIB पार्श्वभूमी टिपण, 11 मार्च 2026). अटी व शर्तींसाठी बँक शाखा किंवा KVK अधिकाऱ्यांशी खात्री करा."
-  sources:
-    - label: "RBI Circular RBI/2025-26/193 (MISS FY 2025-26)"
-      date: "2026-01-13"
-      claim: "Short-term crop loan interest subvention limit cited as INR 3 lakh."
-      url: "https://www.rbi.org.in"
-    - label: "PIB Backgrounder on KCC"
-      date: "2026-03-11"
-      claim: "Enhanced KCC limit cited as INR 5 lakh (conditions subject to notification)."
-      url: "https://pib.gov.in"
+scheme_id: kcc
+version: "0.1.0-placeholder"
+
+# PLACEHOLDER RULE FILE — DO NOT USE FOR LIVE DECISIONS UNTIL HUMAN-VERIFIED.
+# Includes known source conflict (CON-001: RBI Circular vs PIB Backgrounder on limit).
+
 questions:
-  - id: is_farmer_or_allied
-    text:
-      en: "Are you an owner-cultivator, tenant farmer, sharecropper, or engaged in dairy/fisheries/allied agri work?"
-      hi: "क्या आप भूमिस्वामी किसान, किरायेदार, बटाईदार या पशुपालन/मत्स्य पालन से जुड़े हैं?"
-      mr: "तुम्ही जमीनमालक शेतकरी, कुळ, वाट्याने शेती करणारे किंवा दुग्धव्यवसाय/मत्स्यव्यवसायाशी संबंधित आहात का?"
-    type: "boolean"
-    required_value: true
-    clause: "RBI KCC Eligibility Norms (Farmers & Allied Activities)"
-    source_url: "https://www.rbi.org.in"
-    fail_reason:
-      en: "KCC is available for individual/joint farmers, tenant farmers, oral lessees, sharecroppers, SHGs/JLGs, and allied dairy/fisheries operators."
-      hi: "KCC व्यक्तिगत/संयुक्त किसानों, बटाईदारों, SHG/JLG और पशुपालन/मत्स्य पालन से जुड़े लोगों के लिए है।"
-      mr: "KCC वैयक्तिक/संयुक्त शेतकरी, कुळ, बचत गट व पशुपालन/मत्स्यव्यवसाय करणाऱ्यांसाठी उपलब्ध आहे."
-  - id: valid_id_address
-    text:
-      en: "Do you have valid KYC documents (Aadhaar / Voter ID / PAN)?"
-      hi: "क्या आपके पास वैध केवाईसी दस्तावेज़ (आधार / वोटर आईडी / पैन) हैं?"
-      mr: "तुमच्याकडे वैध केवायसी कागदपत्रे (आधार / मतदान कार्ड / पॅन) आहेत का?"
-    type: "boolean"
-    required_value: true
-    clause: "RBI KYC Compliance"
-    source_url: "https://www.rbi.org.in"
-    fail_reason:
-      en: "Valid KYC identity and address proof is mandatory to open a KCC account."
-      hi: "KCC खाता खोलने के लिए वैध केवाईसी पहचान और पते का प्रमाण अनिवार्य है।"
-      mr: "KCC खाते उघडण्यासाठी वैध केवायसी ओळख व पत्त्याचा पुरावा आवश्यक आहे."
-  - id: land_or_activity_proof
-    text:
-      en: "Do you have land ownership/cultivation records (7/12 extract) or allied activity proof?"
-      hi: "क्या आपके पास भूमि रिकॉर्ड (7/12 उतारा) या पशुपालन/मत्स्य कार्य का प्रमाण है?"
-      mr: "तुमच्याकडे जमीन अभिलेख (7/12 उतारा) किंवा पूरक शेती व्यवसायाचा पुरावा आहे का?"
-    type: "tristate"
-    recommended_value: true
-    clause: "Scale of Finance & Holding Verification"
-    source_url: "https://www.rbi.org.in"
-    missing_note:
-      en: "Banks require land record or lease/allied-activity certificate to calculate Scale of Finance."
-      hi: "बैंक को ऋण सीमा (Scale of Finance) तय करने के लिए भूमि रिकॉर्ड या कार्य प्रमाण चाहिए।"
-      mr: "कर्ज मर्यादा ठरवण्यासाठी बँकेला 7/12 उतारा किंवा व्यवसायाचा पुरावा लागतो."
-  - id: existing_kcc_default
-    text:
-      en: "Do you currently have an overdue/defaulted crop loan at another bank?"
-      hi: "क्या किसी अन्य बैंक में आपका कोई पुराना फसल ऋण बकाया/डिफॉल्ट है?"
-      mr: "इतर कोणत्याही बँकेत तुमचे पूर्वीचे पीक कर्ज थकीत/डिफॉल्ट आहे का?"
-    type: "boolean"
-    required_value: false
-    clause: "Bank Credit Appraisal & No-Dues Check"
-    source_url: "https://www.rbi.org.in"
-    fail_reason:
-      en: "An existing overdue/NPA crop loan may require clearance or officer review before fresh KCC sanction."
-      hi: "मौजूदा बकाया/डिफॉल्ट ऋण होने पर नए KCC से पहले अधिकारी की समीक्षा आवश्यक होगी।"
-      mr: "पूर्वीचे कर्ज थकीत असल्यास नवीन KCC साठी बँक अधिकाऱ्यांची तपासणी आवश्यक असते."
-  - id: loan_above_3l
-    text:
-      en: "Do you need a credit limit above INR 3 lakh (up to INR 5 lakh)?"
-      hi: "क्या आपको 3 लाख रुपये से अधिक (5 लाख रुपये तक) की ऋण सीमा की आवश्यकता है?"
-      mr: "तुम्हाला 3 लाख रुपयांपेक्षा जास्त (5 लाखांपर्यंत) कर्ज मर्यादा हवी आहे का?"
-    type: "boolean"
-    required_value: null
-    clause: "CON-001 Limit Verification (RBI 3L vs PIB 5L)"
-    source_url: "https://pib.gov.in"
+  - id: agri_or_allied_activity
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Are you engaged in farming or eligible allied activities?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आप खेती या पात्र पूरक गतिविधियों से जुड़े हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही शेती किंवा पात्र पूरक व्यवसायाशी संबंधित आहात का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: kyc_ready
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have valid KYC documents ready?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास वैध KYC दस्तावेज़ तैयार हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे वैध KYC कागदपत्रे तयार आहेत का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: activity_proof_ready
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have land or allied activity proof?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपके पास भूमि या पूरक गतिविधि का प्रमाण है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमच्याकडे जमीन किंवा पूरक व्यवसायाचा पुरावा आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: overdue_loan
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Do you have an overdue/defaulted agricultural loan?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: क्या आपका कोई पुराना कृषि ऋण बकाया/डिफॉल्ट है?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुमचे कोणतेही जुने शेती कर्ज थकीत आहे का?"
+    type: tristate
+    options: ["yes", "no", "unsure"]
+  - id: requested_limit_band
+    text_en: "TODO_VERIFY_AGAINST_SOURCE: Which credit limit band are you asking about?"
+    text_hi: "TODO_VERIFY_AGAINST_SOURCE: आप किस ऋण सीमा के बारे में पूछ रहे हैं?"
+    text_mr: "TODO_VERIFY_AGAINST_SOURCE: तुम्ही कोणत्या कर्ज मर्यादेबद्दल विचारत आहात?"
+    type: select
+    options: ["up_to_3l", "3l_to_5l", "unsure"]
+
+clauses:
+  - id: kcc-c1-activity
+    condition: "agri_or_allied_activity == 'no'"
+    outcome: NOT_ELIGIBLE
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm eligible borrower categories"
+    verify: true
+  - id: kcc-c2-conflict-limit
+    condition: "requested_limit_band == '3l_to_5l'"
+    outcome: ASK_OFFICER
+    source_id: src-kcc-pib
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: CON-001 reconcile RBI 3L vs PIB 5L conditions"
+    verify: true
+  - id: kcc-c3-uncertain
+    condition: "agri_or_allied_activity == 'unsure' or kyc_ready != 'yes' or activity_proof_ready != 'yes' or overdue_loan != 'no'"
+    outcome: ASK_OFFICER
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm KYC / credit appraisal clauses"
+    verify: true
+  - id: kcc-c4-prelim-eligible
+    condition: "agri_or_allied_activity == 'yes' and kyc_ready == 'yes' and activity_proof_ready == 'yes' and overdue_loan == 'no' and requested_limit_band == 'up_to_3l'"
+    outcome: ELIGIBLE
+    source_id: src-kcc-rbi
+    source_section: "TODO_VERIFY_AGAINST_SOURCE: confirm standard KCC eligibility clause"
+    verify: true
+
 documents:
-  - en: "Completed KCC application form (with 2 passport photographs)"
-    hi: "भरा हुआ KCC आवेदन पत्र (2 पासपोर्ट फोटो के साथ)"
-    mr: "भरलेला KCC अर्ज (2 पासपोर्ट फोटोसह)"
-  - en: "Identity & Address proof (Aadhaar / Voter ID / Driving License)"
-    hi: "पहचान और पते का प्रमाण (आधार / वोटर आईडी / ड्राइविंग लाइसेंस)"
-    mr: "ओळख व पत्त्याचा पुरावा (आधार / मतदान कार्ड / ड्रायव्हिंग लायसन्स)"
-  - en: "Landholding record (7/12 / RoR) or tenancy/allied-activity proof"
-    hi: "भूमि रिकॉर्ड (7/12 / RoR) या पशुपालन/बटाईदारी प्रमाण"
-    mr: "भूमी अभिलेख (7/12 उतारा) किंवा भाडेपट्टा/पूरक व्यवसाय पुरावा"
-  - en: "No-dues declaration / existing bank statement (if applicable)"
-    hi: "नो-ड्यूज घोषणापत्र / मौजूदा बैंक विवरण (यदि लागू हो)"
-    mr: "थकबाकी नसल्याचे घोषणापत्र / बँक स्टेटमेंट (लागू असल्यास)"
+  - name: "TODO_VERIFY_AGAINST_SOURCE: Application form per participating bank"
+    required_if: "always"
+    note: "Confirm latest bank checklist before applying."
+  - name: "TODO_VERIFY_AGAINST_SOURCE: KYC and land/allied-activity proof"
+    required_if: "always"
+    note: "Do not upload document numbers to Bijuka."
+
 steps:
-  - en: "Confirm current INR 3L vs INR 5L MISS/KCC eligibility terms directly at your bank branch."
-    hi: "अपनी बैंक शाखा में 3 लाख बनाम 5 लाख रुपये KCC/MISS की वर्तमान शर्तों की पुष्टि करें।"
-    mr: "तुमच्या बँक शाखेत 3 लाख विरुद्ध 5 लाख KCC/MISS च्या सद्य अटी तपासा."
-  - en: "Submit the 1-page KCC form at a Commercial Bank, RRB, or Cooperative Bank (or via CSC)."
-    hi: "वाणिज्यिक बैंक, आरआरबी, सहकारी बैंक या CSC के माध्यम से KCC फॉर्म जमा करें।"
-    mr: "राष्ट्रीयकृत बँक, ग्रामीण बँक, सहकारी बँक किंवा CSC मधून KCC अर्ज सादर करा."
-  - en: "Keep track of prompt repayment dates to remain eligible for interest subvention."
-    hi: "ब्याज छूट का लाभ पाने के लिए समय पर पुनर्भुगतान तिथि का ध्यान रखें।"
-    mr: "व्याज सवलत मिळवण्यासाठी वेळेत परतफेडीची तारीख लक्षात ठेवा."
+  - order: 1
+    text: "TODO_VERIFY_AGAINST_SOURCE: Confirm applicable credit limit conditions directly with bank branch (CON-001)."
+    where: "Commercial / RRB / Cooperative bank branch"
+  - order: 2
+    text: "TODO_VERIFY_AGAINST_SOURCE: Submit official KCC application and track acknowledgement."
+    where: "Bank branch / CSC"

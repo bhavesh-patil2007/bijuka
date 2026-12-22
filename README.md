@@ -1,69 +1,73 @@
 # Bijuka — Verified, Multilingual Farmer Advisory & Scheme-Access Copilot
 
-> **Team Ai_larpers (ID 257)** · **Problem Statement AG-07** · **TechFiesta'27 International Hackathon, SCTR's PICT, Pune**
+Bijuka is a voice-first prototype copilot for Indian farmers built on **Python + FastAPI + LangGraph**, **PostgreSQL + pgvector**, **versioned YAML Policy-as-Code rules**, and a **React + TypeScript + Tailwind PWA**.
 
-Bijuka is a mobile-first, voice-capable Progressive Web App (PWA) for Indian farmers that answers questions about **schemes, crops, weather, and insurance** strictly from **curated, dated, official sources**. Eligibility is decided by **deterministic, versioned Policy-as-Code YAML rules** in Git — never by an LLM guess — and uncertain or conflicting cases are escalated to **KVK / CSC / helpline officers** with a structured **Case Packet**.
+> **Core Principle:** Answers come **only** from curated, dated, source-cited passages. Eligibility is decided **only** by versioned YAML rules (labelled `"preliminary"`), never by an LLM. When no supporting passage or rule exists, Bijuka abstains and creates a PII-safe **Case Packet** for a KVK / CSC / helpline officer.
 
-## Key Features
-
-- **Multilingual Voice-First Copilot (`/`)** — English (`EN`), Hindi (`हिन्दी`), and Marathi (`मराठी`) toggle with Web Speech API tap-to-speak input & TTS readout (graceful text fallback).
-- **4-Gate Verifier & Abstain-First Pipeline** — Every response checks:
-  1. Claim backed by an official source passage
-  2. Source freshness (flags stale bases such as PM-KISAN rev. `2020-03-29`)
-  3. Cross-source agreement (**CON-001** conflict guard: displays both KCC INR 3L RBI/2025-26/193 & INR 5L PIB Backgrounder citations)
-  4. Confidence threshold (abstains safely rather than inventing claims)
-- **Policy-as-Code Eligibility Checker (`/eligibility`)** — Reads versioned YAML rule files (`rules/pm-kisan.yaml`, `rules/pmfby.yaml`, `rules/kcc.yaml`) with clause-to-source audit traces, `ELIGIBLE` / `NOT_ELIGIBLE` / `ASK_OFFICER` verdicts, and ordered document checklists.
-- **Live Agromet Weather Advisory (`/weather`)** — Real-time weather data via [Open-Meteo API](https://open-meteo.com) for 10 Indian districts with timestamped irrigation, spray, and disease guidance.
-- **Case Packet Escalation Inbox (`/cases`)** — Stores farmer escalations in Supabase PostgreSQL with Row-Level Security (RLS). Farmer accounts see their own packets; CSC/KVK Officer accounts view and update all packets.
-- **Supabase Authentication (`/auth` & `/account`)** — Email/password sign-in and sign-up with role (`farmer` / `officer`), district, and preferred language stored in `public.profiles`.
-- **Provable Trust Lab (`/eval`)** — Live execution of Bijuka's golden evaluation suite (`TEST-001` to `TEST-008`), verifying **0% invented eligibility rate** and citation precision.
-
-## Architecture
+## Repository Structure
 
 ```text
-rules/
-  pm-kisan.yaml       # Versioned Policy-as-Code rules (PM-KISAN)
-  pmfby.yaml          # Versioned Policy-as-Code rules (PMFBY)
-  kcc.yaml            # Versioned Policy-as-Code rules (KCC + CON-001 conflict note)
-src/
-  lib/
-    kb.ts             # Curated dated KB + hybrid scoring + 4-gate verifier
-    rules.ts          # YAML rules loader & deterministic evaluator
-    weather.ts        # Live Open-Meteo API wrapper + agromet synthesizer
-    eval.ts           # Golden-set test harness
-    i18n.ts           # EN / HI / MR localization
-    supabase/         # Browser & server SSR Supabase clients
+backend/                 # Python, FastAPI, LangGraph pipeline, pytest tests
   app/
-    api/              # /ask, /rules, /eligibility, /weather, /cases, /eval
-    auth/             # Supabase Auth page + callback route
-    account/          # User profile & sign out
-    eligibility/      # Policy-as-Code checker UI
-    weather/          # Live district agromet UI
-    cases/            # Case Packet inbox UI
-    eval/             # Trust Lab UI
+    main.py              # /v1/chat, /v1/eligibility/*, /v1/documents/{scheme}, /v1/escalate, /v1/health
+    graph.py             # LangGraph StateGraph (language -> intent -> paths -> verifier -> pass/fail)
+    retrieval.py         # Hybrid BM25 + vector (BGE-M3 hook / hash fallback) + reranker
+    rules_engine.py      # Dynamic YAML rules loader + safe AST evaluator
+    services.py          # Swappable LLM, Bhashini/IndicTrans2, IMD, Channel adapter interfaces
+    case_packets.py      # PII-redacting Case Packet store (PostgreSQL + memory fallback)
+  tests/test_bijuka.py   # Unit & API tests
+frontend/                # React + TypeScript + Tailwind mobile-first PWA
+rules/                   # Versioned YAML scheme rules + scheme.schema.json
+db/schema.sql            # PostgreSQL + pgvector schema
+eval/                    # 150-question golden set (50 EN, 50 HI, 50 MR) + regression runner
+scripts/                 # validate_rules.py, list_unverified_clauses.py, flag_stale_sources.py, ingest_kb.py
+.github/workflows/ci.yml # CI: YAML schema check, pytest, 150-question eval gate, PWA build
+docker-compose.yml       # pgvector + backend + frontend
+MOCKED_AND_UNVERIFIED.md # Explicit list of mocked services & placeholder rules
 ```
 
-## Local Setup
+## Quick Start
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env.local` and configure your Supabase project URL and keys:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-   ```
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-4. Build for production:
-   ```bash
-   npm run build
-   ```
+### 1. Environment
+```bash
+cp .env.example .env
+```
 
-## Disclaimer
+### 2. Run with Docker Compose
+```bash
+docker compose up --build
+```
+- FastAPI docs: `http://localhost:8000/docs`
+- PWA frontend: `http://localhost:5173`
 
-Preliminary guidance only — not a final government decision. Always confirm scheme terms and submit applications on official government portals (`pmkisan.gov.in`, `pmfby.gov.in`, `rbi.org.in`).
+### 3. Run Locally (Backend + Validation + Eval)
+```bash
+pip install -r backend/requirements.txt
+
+# Validate YAML rules against JSON Schema (fails if any clause lacks source_id)
+python scripts/validate_rules.py
+
+# List all unverified clauses needing human review
+python scripts/list_unverified_clauses.py
+
+# Flag stale sources
+python scripts/flag_stale_sources.py
+
+# Run unit & API tests
+pytest backend/tests -v
+
+# Run 150-question golden evaluation gate
+python eval/run_eval.py --fail-below-citation-precision 0.90 --max-invented-eligibility 0.0
+
+# Start FastAPI server
+uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+### 4. Ingest Curated KB into PostgreSQL + pgvector
+```bash
+export DATABASE_URL=postgresql://bijuka:change_me_local_only@localhost:5432/bijuka
+python scripts/ingest_kb.py
+```
+
+## Mocked & Unverified Items
+See [MOCKED_AND_UNVERIFIED.md](./MOCKED_AND_UNVERIFIED.md) for the complete list of mocked external adapters and `TODO_VERIFY_AGAINST_SOURCE` rule placeholders.
