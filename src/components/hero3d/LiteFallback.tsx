@@ -95,6 +95,34 @@ export function LiteFallback({ activeScene = 0, progress = 0 }: LiteFallbackProp
         />
       </svg>
 
+      {/* Scene 5 (RULES) 5 feeder lines -> center YAML cube */}
+      <svg
+        viewBox="0 0 1200 500"
+        preserveAspectRatio="none"
+        className={`absolute inset-x-0 top-8 h-[68%] w-full transition-opacity duration-500 ${
+          activeScene === 5 ? 'opacity-60' : 'opacity-0'
+        }`}
+      >
+        <line x1="260" y1="120" x2="600" y2="250" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1="220" y1="250" x2="600" y2="250" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1="260" y1="380" x2="600" y2="250" className="stroke-[#166534]/35 dark:stroke-[#22c55e]/35" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1="600" y1="250" x2="960" y2="150" className="stroke-emerald-600/45" strokeWidth="2" />
+        <line x1="600" y1="250" x2="960" y2="250" className="stroke-rose-500/45" strokeWidth="2" />
+        <line x1="600" y1="250" x2="960" y2="350" className="stroke-amber-500/45" strokeWidth="2" />
+      </svg>
+
+      {/* Scene 6 (TARGETS) 4 silhouette monoliths */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-[26%] mx-auto flex max-w-3xl items-end justify-around px-8 transition-opacity duration-500 ${
+          activeScene === 6 ? 'opacity-50' : 'opacity-0'
+        }`}
+      >
+        <div className="h-24 w-16 rounded-t-xl bg-[#166534]/20 dark:bg-[#22c55e]/20" />
+        <div className="h-36 w-16 rounded-t-xl bg-[#166534]/25 dark:bg-[#22c55e]/25" />
+        <div className="h-28 w-16 rounded-t-xl bg-[#166534]/20 dark:bg-[#22c55e]/20" />
+        <div className="h-44 w-16 rounded-t-xl bg-[#166534]/30 dark:bg-[#22c55e]/30" />
+      </div>
+
       {/* Terraced SVG farmland hills (3 parallax layers) */}
       <svg
         viewBox="0 0 1440 360"

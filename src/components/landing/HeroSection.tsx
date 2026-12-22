@@ -104,7 +104,8 @@ export function HeroSection() {
       const p = Math.min(1, Math.max(0, -rect.top / totalScrollable));
       progressRef.current = p;
       setScrollProgress(p);
-      const scene: SceneIndex = p < 0.2 ? 0 : p < 0.4 ? 1 : p < 0.6 ? 2 : p < 0.8 ? 3 : 4;
+      const scene: SceneIndex =
+        p < 1 / 7 ? 0 : p < 2 / 7 ? 1 : p < 3 / 7 ? 2 : p < 4 / 7 ? 3 : p < 5 / 7 ? 4 : p < 6 / 7 ? 5 : 6;
       setActiveScene((prev) => (prev === scene ? prev : scene));
     };
 
@@ -134,8 +135,16 @@ export function HeroSection() {
     const el = stageRef.current;
     if (!el) return;
     const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
-    const targetP = scene === 0 ? 0 : scene === 1 ? 0.3 : scene === 2 ? 0.5 : scene === 3 ? 0.7 : 0.97;
-    const top = el.offsetTop + totalScrollable * targetP;
+    const targets: Record<SceneIndex, number> = {
+      0: 0,
+      1: 0.21,
+      2: 0.36,
+      3: 0.52,
+      4: 0.67,
+      5: 0.82,
+      6: 0.97,
+    };
+    const top = el.offsetTop + totalScrollable * targets[scene];
     window.scrollTo({ top, behavior: 'smooth' });
   };
 
@@ -174,7 +183,7 @@ export function HeroSection() {
   const activeSource = SOURCE_NODES.find((s) => s.id === activeSourceId) || SOURCE_NODES[0];
 
   return (
-    <div ref={stageRef} className="relative h-[440vh] w-full border-b border-[var(--border)]">
+    <div ref={stageRef} className="relative h-[600vh] w-full border-b border-[var(--border)]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
         {/* Background: 3D procedural farmland (scroll-scrubbed) or matching LITE CSS/SVG fallback */}
         {use3D ? (
@@ -235,7 +244,7 @@ export function HeroSection() {
               />
             </div>
 
-            {([0, 1, 2, 3, 4] as SceneIndex[]).map((idx) => {
+            {([0, 1, 2, 3, 4, 5, 6] as SceneIndex[]).map((idx) => {
               const info = SCENE_CAPTIONS.rail[idx];
               const isActive = activeScene === idx;
               return (
@@ -268,7 +277,7 @@ export function HeroSection() {
 
         {/* Mobile compact scene stepper pill */}
         <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] flex-wrap items-center justify-center gap-1.5 px-4 md:hidden">
-          {([0, 1, 2, 3, 4] as SceneIndex[]).map((idx) => {
+          {([0, 1, 2, 3, 4, 5, 6] as SceneIndex[]).map((idx) => {
             const info = SCENE_CAPTIONS.rail[idx];
             const isActive = activeScene === idx;
             return (
@@ -613,7 +622,9 @@ export function HeroSection() {
             className={`absolute inset-x-4 mx-auto max-w-4xl transition-all duration-500 ease-out ${
               activeScene === 4
                 ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none translate-y-10 opacity-0'
+                : activeScene < 4
+                ? 'pointer-events-none translate-y-10 opacity-0'
+                : 'pointer-events-none -translate-y-10 opacity-0'
             }`}
           >
             <div className="space-y-4">
@@ -703,6 +714,162 @@ export function HeroSection() {
                     </span>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* SCENE 5: RULES (5 question orbs -> YAML rule cube -> 3 verdicts + "Preliminary guidance only") */}
+          <div
+            aria-hidden={activeScene !== 5}
+            className={`absolute inset-x-4 mx-auto max-w-4xl transition-all duration-500 ease-out ${
+              activeScene === 5
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : activeScene < 5
+                ? 'pointer-events-none translate-y-10 opacity-0'
+                : 'pointer-events-none -translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+                  <Box className="h-3.5 w-3.5" />
+                  {SCENE_CAPTIONS.rules.eyebrow[lang]}
+                </span>
+                <span className="rounded-full border border-amber-400/50 bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-bold text-[var(--accent)]">
+                  {SCENE_CAPTIONS.rules.preliminaryNote[lang]}
+                </span>
+              </div>
+
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-3xl">
+                {SCENE_CAPTIONS.rules.title[lang]}
+              </h2>
+
+              <div className="grid items-center gap-4 md:grid-cols-3">
+                {/* 5 Question Orbs */}
+                <div className="flex flex-wrap gap-2 md:flex-col">
+                  {SCENE_CAPTIONS.rules.questions.map((q) => (
+                    <span
+                      key={q.id}
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)]"
+                    >
+                      <span className="h-2.5 w-2.5 rounded-full bg-[var(--primary)] animate-pulse" />
+                      {q[lang]}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Rotating YAML Rule Cube */}
+                <div className="flex flex-col items-center justify-center py-4">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-[var(--primary)] bg-[var(--primary-soft)] shadow-[var(--shadow-lift)]">
+                    <div className="text-center font-mono text-xs font-bold text-[var(--primary)]">
+                      rules/
+                      <br />
+                      *.yaml
+                    </div>
+                  </div>
+                  <span className="mt-2 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
+                    Deterministic · No LLM
+                  </span>
+                </div>
+
+                {/* 3 Outputs */}
+                <div className="flex flex-col gap-2">
+                  <span className="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3.5 py-2 text-center text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                    ELIGIBLE
+                  </span>
+                  <span className="rounded-xl border border-rose-500/50 bg-rose-500/10 px-3.5 py-2 text-center text-xs font-bold text-rose-800 dark:text-rose-300">
+                    NOT ELIGIBLE
+                  </span>
+                  <span className="rounded-xl border border-amber-500/50 bg-[var(--accent-soft)] px-3.5 py-2 text-center text-xs font-bold text-[var(--accent)]">
+                    ASK OFFICER
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+                <span className="text-xs text-[var(--fg-muted)]">
+                  {SCENE_CAPTIONS.rules.preliminaryNote[lang]} — always verify on official portals.
+                </span>
+                <Link
+                  href="/eligibility"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-bold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                >
+                  Open Eligibility Checker <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* SCENE 6: TARGETS (4 metric monoliths labelled "Targets" + CTA + route links) */}
+          <div
+            aria-hidden={activeScene !== 6}
+            className={`absolute inset-x-4 mx-auto max-w-4xl transition-all duration-500 ease-out ${
+              activeScene === 6
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none translate-y-10 opacity-0'
+            }`}
+          >
+            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {SCENE_CAPTIONS.targets.eyebrow[lang]}
+                </span>
+                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-[11px] font-bold text-[var(--fg-muted)]">
+                  {SCENE_CAPTIONS.targets.badge[lang]}
+                </span>
+              </div>
+
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--fg)] sm:text-4xl">
+                {SCENE_CAPTIONS.targets.title[lang]}
+              </h2>
+
+              {/* 4 Metric Monoliths */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {SCENE_CAPTIONS.targets.monoliths.map((m) => (
+                  <div
+                    key={m.value}
+                    className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-sm"
+                  >
+                    <div className="font-mono text-2xl font-bold text-[var(--primary)] sm:text-3xl">
+                      {m.value}
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-[var(--fg-muted)]">
+                      {m.label[lang]}
+                    </div>
+                    <div className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
+                      {SCENE_CAPTIONS.targets.badge[lang]}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Final CTA + all 5 required route links */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <Link
+                  href="/copilot"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--primary)] px-6 text-sm font-bold text-[var(--primary-ink)] shadow-md hover:bg-[var(--primary-hover)]"
+                >
+                  Verify &amp; Ask <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border)] pt-4">
+                {[
+                  { href: '/copilot', label: 'Copilot' },
+                  { href: '/eligibility', label: 'Eligibility' },
+                  { href: '/weather', label: 'Weather' },
+                  { href: '/cases', label: 'Cases' },
+                  { href: '/eval', label: 'Trust Lab' },
+                ].map((lnk) => (
+                  <Link
+                    key={lnk.href}
+                    href={lnk.href}
+                    className="inline-flex min-h-[38px] items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--fg)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  >
+                    {lnk.label}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>

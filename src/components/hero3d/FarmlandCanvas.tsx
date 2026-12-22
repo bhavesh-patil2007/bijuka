@@ -474,6 +474,77 @@ export default function FarmlandCanvas({
     scene.add(outcomeGroup);
     forkGeo.dispose();
 
+    // 8. Scene 5 (RULES): 5 question orbs feeding a rotating YAML rule cube -> 3 verdict sprites
+    const rulesGroup = new THREE.Group();
+    const yamlCubeGeo = new THREE.BoxGeometry(1.35, 1.35, 1.35);
+    const yamlCubeMat = new THREE.MeshStandardMaterial({
+      color: darkRef.current ? 0x166534 : 0x14532d,
+      emissive: 0x166534,
+      emissiveIntensity: 0.3,
+      transparent: true,
+      opacity: 0,
+      roughness: 0.35,
+    });
+    const yamlCube = new THREE.Mesh(yamlCubeGeo, yamlCubeMat);
+    yamlCube.position.set(0, 2.2, -5.0);
+    rulesGroup.add(yamlCube);
+
+    const yamlEdgesGeo = new THREE.EdgesGeometry(yamlCubeGeo);
+    const yamlEdgesMat = new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0 });
+    const yamlEdges = new THREE.LineSegments(yamlEdgesGeo, yamlEdgesMat);
+    yamlCube.add(yamlEdges);
+
+    const qOrbGeo = new THREE.SphereGeometry(0.19, 10, 10);
+    const qOrbMat = new THREE.MeshBasicMaterial({ color: 0x86efac, transparent: true, opacity: 0 });
+    const qOrbs: THREE.Mesh[] = [];
+    for (let i = 0; i < 5; i++) {
+      const orb = new THREE.Mesh(qOrbGeo, qOrbMat);
+      rulesGroup.add(orb);
+      qOrbs.push(orb);
+    }
+
+    const verdictSpecs: Array<{ label: string; y: number }> = [
+      { label: 'ELIGIBLE', y: 3.15 },
+      { label: 'NOT ELIGIBLE', y: 2.2 },
+      { label: 'ASK OFFICER', y: 1.25 },
+    ];
+    const verdictTextures: THREE.CanvasTexture[] = [];
+    const verdictMats: THREE.SpriteMaterial[] = [];
+    verdictSpecs.forEach((vs) => {
+      const tex = createTextSpriteTexture(vs.label, darkRef.current);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.position.set(3.35, vs.y, -5.0);
+      sp.scale.set(2.15, 0.54, 1);
+      rulesGroup.add(sp);
+      verdictTextures.push(tex);
+      verdictMats.push(mat);
+    });
+    scene.add(rulesGroup);
+
+    // 9. Scene 6 (TARGETS): 4 rising metric monolith pillars
+    const targetsGroup = new THREE.Group();
+    const monolithGeo = new THREE.BoxGeometry(1.15, 1.0, 0.55);
+    const monolithMat = new THREE.MeshStandardMaterial({
+      color: darkRef.current ? 0x132a1c : 0x1f5c35,
+      emissive: 0x14532d,
+      emissiveIntensity: 0.2,
+      transparent: true,
+      opacity: 0,
+      roughness: 0.55,
+    });
+    const monolithHeights = [2.2, 3.2, 2.5, 3.6];
+    const monolithXs = [-3.3, -1.1, 1.1, 3.3];
+    const monoliths: THREE.Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(monolithGeo, monolithMat);
+      m.position.set(monolithXs[i], 0.3, -5.6);
+      m.scale.set(1, monolithHeights[i], 1);
+      targetsGroup.add(m);
+      monoliths.push(m);
+    }
+    scene.add(targetsGroup);
+
     const onPointerMove = (e: PointerEvent) => {
       const rect = host.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -491,17 +562,25 @@ export default function FarmlandCanvas({
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    // Camera keyframes for Scenes 0, 1, 2, 3, 4
-    const cam0 = new THREE.Vector3(0, 3.3, 12.2);
-    const cam1 = new THREE.Vector3(1.6, 2.25, 7.6);
-    const cam2 = new THREE.Vector3(-0.8, 3.85, 8.6);
-    const cam3 = new THREE.Vector3(0, 2.65, 6.2);
-    const cam4 = new THREE.Vector3(0, 3.1, 9.6);
-    const look0 = new THREE.Vector3(0, 0.2, -6);
-    const look1 = new THREE.Vector3(0, 1.0, -2.5);
-    const look2 = new THREE.Vector3(0, 2.2, -5.6);
-    const look3 = new THREE.Vector3(0, 2.05, -4.6);
-    const look4 = new THREE.Vector3(0, 1.9, -5.0);
+    // Camera keyframes for Scenes 0..6
+    const camStops = [
+      new THREE.Vector3(0, 3.3, 12.2),   // 0 HOME
+      new THREE.Vector3(1.6, 2.25, 7.6), // 1 SPEAK
+      new THREE.Vector3(-0.8, 3.85, 8.6),// 2 RETRIEVE
+      new THREE.Vector3(0, 2.65, 6.2),   // 3 VERIFY
+      new THREE.Vector3(0, 3.1, 9.6),    // 4 OUTCOME
+      new THREE.Vector3(-0.6, 2.8, 8.2), // 5 RULES
+      new THREE.Vector3(0, 2.75, 10.6),  // 6 TARGETS
+    ];
+    const lookStops = [
+      new THREE.Vector3(0, 0.2, -6),
+      new THREE.Vector3(0, 1.0, -2.5),
+      new THREE.Vector3(0, 2.2, -5.6),
+      new THREE.Vector3(0, 2.05, -4.6),
+      new THREE.Vector3(0, 1.9, -5.0),
+      new THREE.Vector3(0.3, 2.2, -5.0),
+      new THREE.Vector3(0, 1.85, -5.6),
+    ];
     const desiredCam = new THREE.Vector3();
     const desiredLook = new THREE.Vector3();
 
@@ -524,24 +603,12 @@ export default function FarmlandCanvas({
       smoothedProgress += (progressRef.current - smoothedProgress) * 0.08;
       const p = smoothedProgress;
 
-      // Camera scrubbing across Scene 0 -> 1 -> 2 -> 3 -> 4
-      if (p <= 0.25) {
-        const s = smoothstep(0.0, 0.25, p);
-        desiredCam.lerpVectors(cam0, cam1, s);
-        desiredLook.lerpVectors(look0, look1, s);
-      } else if (p <= 0.5) {
-        const s = smoothstep(0.25, 0.5, p);
-        desiredCam.lerpVectors(cam1, cam2, s);
-        desiredLook.lerpVectors(look1, look2, s);
-      } else if (p <= 0.75) {
-        const s = smoothstep(0.5, 0.75, p);
-        desiredCam.lerpVectors(cam2, cam3, s);
-        desiredLook.lerpVectors(look2, look3, s);
-      } else {
-        const s = smoothstep(0.75, 1.0, p);
-        desiredCam.lerpVectors(cam3, cam4, s);
-        desiredLook.lerpVectors(look3, look4, s);
-      }
+      // Camera scrubbing across Scene 0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6
+      const scaled = Math.min(5.999, Math.max(0, p * 6));
+      const seg = Math.floor(scaled);
+      const frac = smoothstep(0, 1, scaled - seg);
+      desiredCam.lerpVectors(camStops[seg], camStops[seg + 1], frac);
+      desiredLook.lerpVectors(lookStops[seg], lookStops[seg + 1], frac);
 
       const px = pointerRef.current.x * 0.75;
       const py = pointerRef.current.y * 0.3;
@@ -572,8 +639,8 @@ export default function FarmlandCanvas({
       }
       pGeo.attributes.position.needsUpdate = true;
 
-      // Scene 1 (SPEAK) acoustic ring visibility (peaks around p = 0.29)
-      const speakWeight = smoothstep(0.14, 0.24, p) * (1 - smoothstep(0.36, 0.45, p));
+      // Scene 1 (SPEAK) ~ p=0.18..0.28
+      const speakWeight = smoothstep(0.10, 0.17, p) * (1 - smoothstep(0.24, 0.31, p));
       speakGroup.visible = speakWeight > 0.01;
       for (let i = 0; i < ringMeshes.length; i++) {
         const pulse = (t * 0.65 + i * 0.33) % 1;
@@ -582,8 +649,8 @@ export default function FarmlandCanvas({
         ringMats[i].opacity = speakWeight * (1 - pulse) * 0.55;
       }
 
-      // Scene 2 (RETRIEVE) text sprites & beam lines visibility (peaks around p = 0.50)
-      const retrieveWeight = smoothstep(0.36, 0.46, p) * (1 - smoothstep(0.56, 0.65, p));
+      // Scene 2 (RETRIEVE) ~ p=0.33..0.44
+      const retrieveWeight = smoothstep(0.26, 0.33, p) * (1 - smoothstep(0.41, 0.48, p));
       retrieveGroup.visible = retrieveWeight > 0.01;
       beamMat.opacity = retrieveWeight * (darkRef.current ? 0.55 : 0.42);
       for (let i = 0; i < spriteObjects.length; i++) {
@@ -592,8 +659,8 @@ export default function FarmlandCanvas({
         spriteMats[i].opacity = retrieveWeight;
       }
 
-      // Scene 3 (VERIFY) 4 gates + light packet simulation (peaks around p = 0.70)
-      const verifyWeight = smoothstep(0.56, 0.66, p) * (1 - smoothstep(0.76, 0.85, p));
+      // Scene 3 (VERIFY) ~ p=0.50..0.60
+      const verifyWeight = smoothstep(0.43, 0.50, p) * (1 - smoothstep(0.58, 0.64, p));
       verifyGroup.visible = verifyWeight > 0.01;
       if (verifyGroup.visible) {
         const mode = verifyModeRef.current;
@@ -689,8 +756,8 @@ export default function FarmlandCanvas({
         }
       }
 
-      // Scene 4 (OUTCOME): Green answer slab + Amber rotating Case Packet cube -> KVK/CSC Officer
-      const outcomeWeight = smoothstep(0.76, 0.86, p);
+      // Scene 4 (OUTCOME) ~ p=0.66..0.76
+      const outcomeWeight = smoothstep(0.59, 0.66, p) * (1 - smoothstep(0.74, 0.80, p));
       outcomeGroup.visible = outcomeWeight > 0.01;
       if (outcomeGroup.visible) {
         greenBranchMat.opacity = outcomeWeight * 0.7;
@@ -709,6 +776,39 @@ export default function FarmlandCanvas({
         caseCube.rotation.y = t * 1.4;
         cubeMat.opacity = outcomeWeight * 0.92;
         officerMat.opacity = outcomeWeight;
+      }
+
+      // Scene 5 (RULES): 5 question orbs feeding rotating YAML cube -> 3 verdicts (~ p=0.80..0.90)
+      const rulesWeight = smoothstep(0.74, 0.80, p) * (1 - smoothstep(0.89, 0.94, p));
+      rulesGroup.visible = rulesWeight > 0.01;
+      if (rulesGroup.visible) {
+        yamlCube.rotation.x = t * 0.55;
+        yamlCube.rotation.y = t * 0.75;
+        yamlCubeMat.opacity = rulesWeight * 0.88;
+        yamlEdgesMat.opacity = rulesWeight * 0.9;
+        qOrbMat.opacity = rulesWeight;
+        for (let i = 0; i < 5; i++) {
+          const feed = (t * 0.42 + i * 0.2) % 1;
+          const startY = 0.8 + i * 0.7;
+          qOrbs[i].position.set(
+            THREE.MathUtils.lerp(-4.2, -0.5, feed),
+            THREE.MathUtils.lerp(startY, 2.2, feed),
+            -5.0 + Math.sin(feed * Math.PI) * 0.4
+          );
+        }
+        verdictMats.forEach((m) => (m.opacity = rulesWeight));
+      }
+
+      // Scene 6 (TARGETS): 4 rising metric monoliths (~ p=0.92..1.0)
+      const targetsWeight = smoothstep(0.89, 0.96, p);
+      targetsGroup.visible = targetsWeight > 0.01;
+      if (targetsGroup.visible) {
+        monolithMat.opacity = targetsWeight * 0.82;
+        for (let i = 0; i < 4; i++) {
+          const targetH = monolithHeights[i] * targetsWeight;
+          monoliths[i].scale.y = Math.max(0.05, targetH);
+          monoliths[i].position.y = targetH / 2 - 0.1;
+        }
       }
 
       renderer.render(scene, camera);
@@ -779,6 +879,16 @@ export default function FarmlandCanvas({
       cubeMat.dispose();
       officerTex.dispose();
       officerMat.dispose();
+      yamlCubeGeo.dispose();
+      yamlCubeMat.dispose();
+      yamlEdgesGeo.dispose();
+      yamlEdgesMat.dispose();
+      qOrbGeo.dispose();
+      qOrbMat.dispose();
+      verdictTextures.forEach((tx) => tx.dispose());
+      verdictMats.forEach((m) => m.dispose());
+      monolithGeo.dispose();
+      monolithMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);

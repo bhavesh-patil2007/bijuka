@@ -1,6 +1,6 @@
 import type { Language } from '@/lib/i18n';
 
-export type SceneIndex = 0 | 1 | 2 | 3 | 4;
+export type SceneIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type VerifySimulation = 'pass' | 'stale' | 'conflict' | 'unsupported';
 
 export interface SourceNodeDef {
@@ -109,6 +109,8 @@ export const SCENE_CAPTIONS = {
     2: { code: '02', en: 'RETRIEVE', hi: 'खोजें', mr: 'शोध' },
     3: { code: '03', en: 'VERIFY', hi: 'सत्यापन', mr: 'पडताळणी' },
     4: { code: '04', en: 'OUTCOME', hi: 'परिणाम', mr: 'निष्कर्ष' },
+    5: { code: '05', en: 'RULES', hi: 'नियम', mr: 'नियम' },
+    6: { code: '06', en: 'TARGETS', hi: 'लक्ष्य', mr: 'उद्दिष्टे' },
   },
   speak: {
     eyebrow: {
@@ -268,5 +270,65 @@ export const SCENE_CAPTIONS = {
         mr: 'KVK / CSC अधिकारी',
       },
     },
+  },
+  rules: {
+    eyebrow: {
+      en: 'Scene 05 · Policy-as-Code Rules',
+      hi: 'दृश्य 05 · नियम इंजन',
+      mr: 'दृश्य 05 · नियम इंजिन',
+    },
+    title: {
+      en: 'Five questions feed a versioned YAML rule cube.',
+      hi: 'पांच सरल प्रश्न YAML नियम इंजन में जाते हैं।',
+      mr: 'पाच सोपे प्रश्न आवृत्तीकृत YAML नियम इंजिनकडे जातात.',
+    },
+    preliminaryNote: {
+      en: 'Preliminary guidance only',
+      hi: 'केवल प्रारंभिक मार्गदर्शन',
+      mr: 'केवळ प्राथमिक मार्गदर्शन',
+    },
+    questions: [
+      { id: 'q1', en: 'Land record?', hi: 'भूमि रिकॉर्ड?', mr: '7/12 नोंद?' },
+      { id: 'q2', en: 'Notified crop?', hi: 'अधिसूचित फसल?', mr: 'अधिसूचित पीक?' },
+      { id: 'q3', en: 'Exclusion check?', hi: 'अपात्रता जांच?', mr: 'अपात्रता अट?' },
+      { id: 'q4', en: 'e-KYC done?', hi: 'ई-केवाईसी पूर्ण?', mr: 'ई-केवायसी पूर्ण?' },
+      { id: 'q5', en: 'DBT seeded?', hi: 'DBT सक्रिय?', mr: 'DBT सुरू?' },
+    ],
+    verdicts: ['ELIGIBLE', 'NOT ELIGIBLE', 'ASK OFFICER'] as const,
+  },
+  targets: {
+    eyebrow: {
+      en: 'Scene 06 · Targets',
+      hi: 'दृश्य 06 · लक्ष्य',
+      mr: 'दृश्य 06 · उद्दिष्टे',
+    },
+    title: {
+      en: 'Built around measurable trust targets.',
+      hi: 'मापने योग्य विश्वास लक्ष्यों पर आधारित।',
+      mr: 'मोजता येण्याजोग्या विश्वास उद्दिष्टांवर आधारित.',
+    },
+    badge: {
+      en: 'Targets',
+      hi: 'लक्ष्य (Targets)',
+      mr: 'उद्दिष्टे (Targets)',
+    },
+    monoliths: [
+      {
+        value: '0',
+        label: { en: 'Invented eligibility claims', hi: 'गलत पात्रता दावे', mr: 'खोटे पात्रता दावे' },
+      },
+      {
+        value: '>= 90%',
+        label: { en: 'Citation precision', hi: 'संदर्भ सटीकता', mr: 'संदर्भ अचूकता' },
+      },
+      {
+        value: '3',
+        label: { en: 'Prototype languages', hi: 'प्रोटोटाइप भाषाएं', mr: 'भाषा (EN/HI/MR)' },
+      },
+      {
+        value: '150',
+        label: { en: 'Golden test cases', hi: 'गोल्डन टेस्ट केस', mr: 'गोल्डन टेस्ट केस' },
+      },
+    ],
   },
 };
