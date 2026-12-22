@@ -47,7 +47,7 @@ const FLOATING_CITATIONS = [
     date: '2020-03-29',
     badge: 'STALE',
     note: 'e-KYC · Land Seeding · DBT',
-    pos: 'lg:top-8 lg:right-2',
+    pos: 'lg:top-6 lg:right-4',
     badgeClass: 'bg-[var(--accent-soft)] text-[var(--accent)] border-amber-400/50',
   },
   {
@@ -56,7 +56,7 @@ const FLOATING_CITATIONS = [
     date: '2026-03-11',
     badge: 'CON-001',
     note: 'INR 3L vs INR 5L conflict shown',
-    pos: 'lg:top-[44%] lg:-left-4',
+    pos: 'lg:top-[44%] lg:-left-2',
     badgeClass: 'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-400/50',
   },
   {
@@ -65,7 +65,7 @@ const FLOATING_CITATIONS = [
     date: '2024-11-06',
     badge: 'VERIFIED',
     note: 'Report crop loss within 72h',
-    pos: 'lg:bottom-6 lg:right-6',
+    pos: 'lg:bottom-4 lg:right-6',
     badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-400/50',
   },
 ];
@@ -134,7 +134,12 @@ export function HeroSection() {
   const scrollToScene = (scene: SceneIndex) => {
     const el = stageRef.current;
     if (!el) return;
-    const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
+    if (scene === 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const headerOffset = 68;
+    const totalScrollable = Math.max(el.offsetHeight - (window.innerHeight - headerOffset), 1);
     const targets: Record<SceneIndex, number> = {
       0: 0,
       1: 0.21,
@@ -144,7 +149,7 @@ export function HeroSection() {
       5: 0.82,
       6: 0.97,
     };
-    const top = el.offsetTop + totalScrollable * targets[scene];
+    const top = Math.max(0, el.offsetTop - headerOffset + totalScrollable * targets[scene]);
     window.scrollTo({ top, behavior: 'smooth' });
   };
 
@@ -184,7 +189,7 @@ export function HeroSection() {
 
   return (
     <div ref={stageRef} className="relative h-[600vh] w-full border-b border-[var(--border)]">
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
+      <div className="sticky top-[68px] h-[calc(100svh-68px)] w-full overflow-hidden bg-[#eaf2e5] dark:bg-[#07130c]">
         {/* Background: 3D procedural farmland (scroll-scrubbed) or matching LITE CSS/SVG fallback */}
         {use3D ? (
           <FarmlandCanvas
@@ -206,21 +211,23 @@ export function HeroSection() {
         />
 
         {/* Top utility bar: Tier + draw calls + triangles + FPS + Skip 3D / Lite mode */}
-        <div className="relative z-30 mx-auto flex max-w-[1200px] flex-wrap items-center justify-end gap-2 px-4 pt-3 sm:pt-4">
+        <div className="relative z-30 mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 pt-2 sm:justify-end sm:pt-3 md:pr-28">
           <span
             data-testid="tier-badge"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-1 text-[11px] font-mono font-semibold text-[var(--fg-muted)] backdrop-blur-md"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--fg-muted)] backdrop-blur-md sm:text-[11px]"
             title={report ? `Reasons: ${report.reasons.join(', ')}` : 'Detecting quality tier'}
           >
-            <Layers className="h-3 w-3 text-[var(--primary)]" />
-            {activeTierLabel}
-            {stats ? ` · ${stats.drawCalls} dc · ${stats.triangles} tris · ${stats.fps} fps` : ''}
+            <Layers className="h-3 w-3 shrink-0 text-[var(--primary)]" />
+            <span className="truncate">
+              {activeTierLabel}
+              {stats ? ` · ${stats.drawCalls} dc · ${stats.triangles} tris · ${stats.fps} fps` : ''}
+            </span>
           </span>
 
           <button
             type="button"
             onClick={handleToggleLite}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass)] px-3.5 py-1 text-xs font-semibold text-[var(--fg)] backdrop-blur-md transition-colors hover:border-[var(--primary)]"
+            className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--fg)] backdrop-blur-md transition-colors hover:border-[var(--primary)] sm:min-h-[36px] sm:px-3.5 sm:text-xs"
           >
             <ZapOff className="h-3.5 w-3.5 text-[var(--primary)]" />
             {report?.tier === 'LITE' && report.overridden ? 'Enable 3D view' : 'Skip 3D / Lite mode'}
@@ -275,8 +282,8 @@ export function HeroSection() {
           </div>
         </aside>
 
-        {/* Mobile compact scene stepper pill */}
-        <div className="relative z-30 mx-auto mt-2 flex max-w-[1200px] flex-wrap items-center justify-center gap-1.5 px-4 md:hidden">
+        {/* Mobile compact scene stepper pill (single scrollable row so zero vertical bloat) */}
+        <div className="relative z-30 mx-auto mt-1.5 flex max-w-[1200px] flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-1 md:hidden">
           {([0, 1, 2, 3, 4, 5, 6] as SceneIndex[]).map((idx) => {
             const info = SCENE_CAPTIONS.rail[idx];
             const isActive = activeScene === idx;
@@ -285,10 +292,10 @@ export function HeroSection() {
                 key={idx}
                 type="button"
                 onClick={() => scrollToScene(idx)}
-                className={`rounded-full border px-3 py-1 text-[10px] font-bold transition-colors ${
+                className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors whitespace-nowrap ${
                   isActive
                     ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-ink)]'
-                    : 'border-[var(--border)] bg-[var(--surface-glass)] text-[var(--fg-muted)] backdrop-blur-md'
+                    : 'border-[var(--border)] bg-[var(--surface)]/92 text-[var(--fg-muted)] backdrop-blur-md'
                 }`}
               >
                 {info.code} · {info[lang]}
@@ -298,7 +305,7 @@ export function HeroSection() {
         </div>
 
         {/* Scene layers inside sticky viewport */}
-        <div className="relative z-10 mx-auto flex h-[calc(100%-78px)] max-w-[1200px] items-center px-4">
+        <div className="relative z-10 mx-auto flex h-[calc(100%-86px)] max-w-[1200px] items-center overflow-y-auto px-4 py-2 sm:h-[calc(100%-64px)] md:overflow-visible md:pr-28">
           {/* SCENE 0: HERO */}
           <div
             aria-hidden={activeScene !== 0}
@@ -308,9 +315,9 @@ export function HeroSection() {
                 : 'pointer-events-none -translate-y-8 opacity-0'
             }`}
           >
-            <div className="space-y-4 sm:space-y-5 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)] backdrop-blur-md">
-                <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="space-y-3.5 sm:space-y-5 lg:col-span-6">
+              <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-3.5 py-1.5 text-xs font-semibold text-[var(--primary)] backdrop-blur-md">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 {UI_COPY.hero.badge[lang]}
               </div>
 
@@ -318,23 +325,31 @@ export function HeroSection() {
                 {UI_COPY.hero.title[lang]}
               </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base lg:text-lg">
+              <p className="max-w-xl text-sm leading-relaxed text-[var(--fg)]/85 sm:text-base lg:text-lg">
                 {UI_COPY.hero.subtitle[lang]}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   href="/copilot"
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)] sm:min-h-[52px] sm:px-6"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[var(--primary)] px-5 text-sm font-bold text-[var(--primary-ink)] shadow-md transition-colors hover:bg-[var(--primary-hover)] sm:min-h-[52px] sm:px-6"
                 >
                   Verify &amp; Ask
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 
+                <Link
+                  href="/copilot"
+                  aria-label="Open voice Copilot"
+                  className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary-soft)] text-[var(--primary)] lg:hidden"
+                >
+                  <Mic className="h-5 w-5" />
+                </Link>
+
                 <button
                   type="button"
                   onClick={() => scrollToScene(1)}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-glass)] px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[52px] sm:px-5"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/92 px-4 text-sm font-semibold text-[var(--fg)] backdrop-blur-md hover:border-[var(--primary)] sm:min-h-[52px] sm:px-5"
                 >
                   Scroll: Speak → Retrieve
                 </button>
@@ -385,11 +400,11 @@ export function HeroSection() {
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--fg)]">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-[var(--fg)]">
                       {c.title}
-                      <ExternalLink className="h-3 w-3 text-[var(--primary)]" />
+                      <ExternalLink className="h-3 w-3 shrink-0 text-[var(--primary)]" />
                     </span>
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${c.badgeClass}`}>
+                    <span className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${c.badgeClass}`}>
                       {c.badge === 'VERIFIED' ? (
                         <CheckCircle2 className="h-2.5 w-2.5" />
                       ) : (
@@ -418,7 +433,7 @@ export function HeroSection() {
                 : 'pointer-events-none -translate-y-10 opacity-0'
             }`}
           >
-            <div className="glass-card rounded-[2rem] p-6 sm:p-10 space-y-5">
+            <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 p-5 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-10 space-y-4">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                 <Mic className="h-3.5 w-3.5" />
                 {SCENE_CAPTIONS.speak.eyebrow[lang]}
@@ -465,7 +480,7 @@ export function HeroSection() {
                 : 'pointer-events-none translate-y-10 opacity-0'
             }`}
           >
-            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5">
+            <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-8 space-y-4">
               <div className="text-center space-y-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -544,7 +559,7 @@ export function HeroSection() {
                 : 'pointer-events-none translate-y-10 opacity-0'
             }`}
           >
-            <div className="glass-card rounded-[2rem] p-5 sm:p-7 space-y-4">
+            <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-7 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -658,9 +673,14 @@ export function HeroSection() {
                   </ol>
 
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-900 dark:text-emerald-200">
+                    <a
+                      href="https://pmfby.gov.in"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-500/20"
+                    >
                       pmfby.gov.in <ExternalLink className="h-2.5 w-2.5" />
-                    </span>
+                    </a>
                     <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-[var(--fg-muted)]">
                       2024-11-06
                     </span>
@@ -729,7 +749,7 @@ export function HeroSection() {
                 : 'pointer-events-none -translate-y-10 opacity-0'
             }`}
           >
-            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5">
+            <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                   <Box className="h-3.5 w-3.5" />
@@ -809,7 +829,7 @@ export function HeroSection() {
                 : 'pointer-events-none translate-y-10 opacity-0'
             }`}
           >
-            <div className="glass-card rounded-[2rem] p-5 sm:p-8 space-y-5 text-center">
+            <div className="rounded-[2rem] border border-[var(--border)] bg-[var(--surface)]/95 p-4 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-8 space-y-3.5 text-center">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 py-1 text-xs font-bold text-[var(--primary)]">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -829,15 +849,15 @@ export function HeroSection() {
                 {SCENE_CAPTIONS.targets.monoliths.map((m) => (
                   <div
                     key={m.value}
-                    className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-sm"
+                    className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3 shadow-sm sm:p-4"
                   >
-                    <div className="font-mono text-2xl font-bold text-[var(--primary)] sm:text-3xl">
+                    <div className="font-mono text-2xl font-bold whitespace-nowrap tracking-tight text-[var(--primary)] sm:text-3xl">
                       {m.value}
                     </div>
-                    <div className="mt-1 text-xs font-medium text-[var(--fg-muted)]">
+                    <div className="mt-1 text-[11px] font-medium text-[var(--fg-muted)] sm:text-xs">
                       {m.label[lang]}
                     </div>
-                    <div className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
+                    <div className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
                       {SCENE_CAPTIONS.targets.badge[lang]}
                     </div>
                   </div>

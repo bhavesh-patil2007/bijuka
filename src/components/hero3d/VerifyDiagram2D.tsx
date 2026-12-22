@@ -87,13 +87,13 @@ export function VerifyDiagram2D({ mode, lang, lite = false }: VerifyDiagram2DPro
 
       {/* Packet split / outcome visualization */}
       {mode === 'conflict' && (
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border border-orange-400/50 bg-orange-500/10 p-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-orange-900 dark:text-orange-200 shadow-sm">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-orange-400/50 bg-orange-500/10 p-3 sm:flex-row sm:gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-orange-900 dark:text-orange-200 shadow-sm whitespace-nowrap">
             <span className="h-2.5 w-2.5 rounded-full bg-orange-500 animate-pulse" />
             INR 3 lakh · RBI
           </span>
-          <span className="text-xs font-bold text-orange-700 dark:text-orange-300">⇄</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:text-amber-200 shadow-sm">
+          <span className="text-xs font-bold text-orange-700 dark:text-orange-300 leading-none">⇄</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:text-amber-200 shadow-sm whitespace-nowrap">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />
             INR 5 lakh · PIB
           </span>
