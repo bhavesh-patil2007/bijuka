@@ -415,7 +415,7 @@ export function HeroSection() {
                   </div>
                   <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">{c.note}</p>
                   <div className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
-                    Updated: {c.date}
+                    Sample date: {c.date} (illustrative)
                   </div>
                 </div>
               ))}
@@ -643,10 +643,13 @@ export function HeroSection() {
             }`}
           >
             <div className="space-y-4">
-              <div className="text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-glass)] px-3.5 py-1 text-xs font-bold text-[var(--primary)] backdrop-blur-md">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/92 px-3.5 py-1 text-xs font-bold text-[var(--primary)] backdrop-blur-md">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {SCENE_CAPTIONS.outcome.eyebrow[lang]}
+                </span>
+                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/92 px-3 py-1 text-[11px] font-semibold text-[var(--fg-muted)]">
+                  Illustrative sample
                 </span>
               </div>
 
@@ -682,7 +685,7 @@ export function HeroSection() {
                       pmfby.gov.in <ExternalLink className="h-2.5 w-2.5" />
                     </a>
                     <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-[var(--fg-muted)]">
-                      2024-11-06
+                      2024-11-06 · sample
                     </span>
                   </div>
 
@@ -788,7 +791,7 @@ export function HeroSection() {
                     </div>
                   </div>
                   <span className="mt-2 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
-                    Deterministic · No LLM
+                    Illustrative · No LLM
                   </span>
                 </div>
 

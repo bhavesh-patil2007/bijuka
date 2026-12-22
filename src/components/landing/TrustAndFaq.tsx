@@ -140,7 +140,7 @@ export function TrustAndFaq() {
               Capabilities
             </span>
             <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--fg)] sm:text-4xl">
-              Everything required for safe scheme access.
+              Core prototype modules.
             </h2>
           </div>
         </ScrollReveal>
@@ -177,11 +177,11 @@ export function TrustAndFaq() {
                 Trust Lab
               </span>
               <h2 className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--fg)]">
-                Measured trust — never marketing hype.
+                Verification targets &amp; prototype suite.
               </h2>
             </div>
             <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--primary)]">
-              {liveEval ? `Live suite: ${liveEval.total} checks` : 'Targets (pending live run)'}
+              {liveEval ? `Prototype suite: ${liveEval.total} checks (illustrative)` : 'Targets (pending live run)'}
             </span>
           </div>
 
@@ -192,7 +192,7 @@ export function TrustAndFaq() {
                 <CountUp target={liveEval ? liveEval.invented : 0} />
               </div>
               <div className="mt-1 text-[11px] text-[var(--fg-subtle)]">
-                {liveEval ? 'live' : 'target: 0'}
+                {liveEval ? 'prototype suite · target: 0' : 'target: 0'}
               </div>
             </div>
 
@@ -202,7 +202,7 @@ export function TrustAndFaq() {
                 {liveEval ? <CountUp target={liveEval.precision} suffix="%" /> : '>= 90%'}
               </div>
               <div className="mt-1 text-[11px] text-[var(--fg-subtle)]">
-                {liveEval ? 'live' : 'target: >= 90%'}
+                {liveEval ? 'prototype suite · target: >= 90%' : 'target: >= 90%'}
               </div>
             </div>
 
@@ -219,7 +219,7 @@ export function TrustAndFaq() {
               <div className="mt-2 font-mono text-3xl font-bold text-[var(--fg)]">
                 <CountUp target={150} />
               </div>
-              <div className="mt-1 text-[11px] text-[var(--fg-subtle)]">target golden set</div>
+              <div className="mt-1 text-[11px] text-[var(--fg-subtle)]">targets (not field results)</div>
             </div>
           </div>
         </div>
