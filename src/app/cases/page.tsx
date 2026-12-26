@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { BriefcaseMedical, Loader2, LogIn, Plus, CheckCircle2, Clock } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { UI_COPY } from '@/lib/i18n';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
+import { readLocalCases, saveLocalCase } from '@/lib/localCases';
 
 interface CasePacketRow {
   id: string;
@@ -35,6 +37,11 @@ export default function CasesPage() {
   const fetchCases = async () => {
     setLoading(true);
     setError(null);
+    if (!AUTH_ENABLED) {
+      setCases(readLocalCases());
+      setLoading(false);
+      return;
+    }
     try {
       const res = await fetch('/api/cases');
       const data = await res.json();
@@ -51,6 +58,11 @@ export default function CasesPage() {
   };
 
   useEffect(() => {
+    if (!AUTH_ENABLED) {
+      setCases(readLocalCases());
+      setLoading(false);
+      return;
+    }
     if (!authLoading && user) {
       fetchCases();
     } else if (!authLoading) {
@@ -77,6 +89,23 @@ export default function CasesPage() {
       });
       const data = await res.json();
       if (res.ok) {
+        const pkt = data.casePacket;
+        if (pkt?.ticket_code) {
+          saveLocalCase({
+            id: pkt.id || pkt.ticket_code,
+            ticket_code: pkt.ticket_code,
+            farmer_name: pkt.farmer_name || 'Guest Farmer',
+            language: pkt.language || lang,
+            district: pkt.district || 'Pune',
+            scheme_id: pkt.scheme_id ?? null,
+            question: pkt.question || newQuestion.trim(),
+            reason: pkt.reason || newReason.trim() || 'Manual escalation for officer guidance.',
+            missing_facts: pkt.missing_facts || [],
+            status: pkt.status || 'open',
+            officer_notes: pkt.officer_notes || '',
+            created_at: pkt.created_at || new Date().toISOString(),
+          });
+        }
         setStatusMessage(`Created Case Packet ${data.casePacket?.ticket_code}`);
         setNewQuestion('');
         setNewReason('');
@@ -101,7 +130,7 @@ export default function CasesPage() {
     }
   };
 
-  if (authLoading) {
+  if (AUTH_ENABLED && authLoading) {
     return (
       <div className="flex items-center justify-center py-20 text-[#4b6050]">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading...
@@ -109,7 +138,7 @@ export default function CasesPage() {
     );
   }
 
-  if (!user) {
+  if (AUTH_ENABLED && !user) {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-[#d5e0d0] bg-white p-8 text-center shadow-sm space-y-4">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e6f2e2] text-[#166534]">
@@ -136,11 +165,17 @@ export default function CasesPage() {
           <h1 className="text-2xl font-bold text-[#142218] sm:text-3xl">
             {UI_COPY.nav.cases[lang]}
           </h1>
-          <p className="text-sm text-[#4b6050]">
-            Role: <strong className="uppercase">{profile?.role || 'farmer'}</strong> ·{' '}
-            {profile?.role === 'officer'
-              ? 'Viewing all escalated Case Packets.'
-              : 'Viewing your escalated Case Packets.'}
+          <p className="text-sm text-[var(--fg-muted)]">
+            {AUTH_ENABLED ? (
+              <>
+                Role: <strong className="uppercase">{profile?.role || 'farmer'}</strong> ·{' '}
+                {profile?.role === 'officer'
+                  ? 'Viewing all escalated Case Packets.'
+                  : 'Viewing your escalated Case Packets.'}
+              </>
+            ) : (
+              'Open demo mode — Case Packets submitted here are queued in Supabase and shown for this device.'
+            )}
           </p>
         </div>
 
@@ -204,7 +239,7 @@ export default function CasesPage() {
       ) : cases.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#c8d6c2] bg-white p-10 text-center text-sm text-[#4b6050]">
           No Case Packets yet. Ask an unsupported question on the{' '}
-          <Link href="/" className="font-semibold text-[#166534] underline">
+          <Link href="/copilot" className="font-semibold text-[#166534] underline">
             Copilot
           </Link>{' '}
           or click &ldquo;New Case Packet&rdquo; to escalate.

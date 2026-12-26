@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from './AppProvider';
 import { LANGUAGE_LABELS, UI_COPY, type Language } from '@/lib/i18n';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -113,25 +114,27 @@ export function Navbar() {
             {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
 
-          {/* Sign in / Account */}
-          <Link
-            href={user ? '/account' : '/auth'}
-            className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--fg)] hover:border-[var(--primary)]"
-          >
-            {user ? (
-              <>
-                <UserCircle2 className="h-4 w-4 text-[var(--primary)]" />
-                <span className="max-w-[90px] truncate">
-                  {profile?.full_name || UI_COPY.nav.account[lang]}
-                </span>
-              </>
-            ) : (
-              <>
-                <LogIn className="h-4 w-4 text-[var(--primary)]" />
-                <span>{UI_COPY.nav.auth[lang]}</span>
-              </>
-            )}
-          </Link>
+          {/* Sign in / Account (hidden while AUTH_ENABLED is false) */}
+          {AUTH_ENABLED && (
+            <Link
+              href={user ? '/account' : '/auth'}
+              className="hidden sm:inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--fg)] hover:border-[var(--primary)]"
+            >
+              {user ? (
+                <>
+                  <UserCircle2 className="h-4 w-4 text-[var(--primary)]" />
+                  <span className="max-w-[90px] truncate">
+                    {profile?.full_name || UI_COPY.nav.account[lang]}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-4 w-4 text-[var(--primary)]" />
+                  <span>{UI_COPY.nav.auth[lang]}</span>
+                </>
+              )}
+            </Link>
+          )}
 
           {/* Primary CTA */}
           <Link
@@ -186,13 +189,15 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <Link
-              href={user ? '/account' : '/auth'}
-              onClick={() => setMenuOpen(false)}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-lg font-semibold"
-            >
-              {user ? UI_COPY.nav.account[lang] : UI_COPY.nav.auth[lang]}
-            </Link>
+            {AUTH_ENABLED && (
+              <Link
+                href={user ? '/account' : '/auth'}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-lg font-semibold"
+              >
+                {user ? UI_COPY.nav.account[lang] : UI_COPY.nav.auth[lang]}
+              </Link>
+            )}
             <Link
               href="/copilot"
               onClick={() => setMenuOpen(false)}

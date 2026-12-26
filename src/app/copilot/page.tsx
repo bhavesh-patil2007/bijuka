@@ -24,6 +24,7 @@ import {
 import { useApp } from '@/components/AppProvider';
 import { LANGUAGE_LABELS, QUICK_PROMPTS, UI_COPY } from '@/lib/i18n';
 import type { PipelineResponse } from '@/lib/kb';
+import { saveLocalCase } from '@/lib/localCases';
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -187,9 +188,26 @@ function CopilotContent() {
       if (!res.ok) {
         setEscalateStatus({ state: 'error', message: data.error || 'Could not create Case Packet.' });
       } else {
+        const pkt = data.casePacket;
+        if (pkt?.ticket_code) {
+          saveLocalCase({
+            id: pkt.id || pkt.ticket_code,
+            ticket_code: pkt.ticket_code,
+            farmer_name: pkt.farmer_name || 'Guest Farmer',
+            language: pkt.language || lang,
+            district: pkt.district || 'Pune',
+            scheme_id: pkt.scheme_id ?? null,
+            question: pkt.question || lastQuestion,
+            reason: pkt.reason || result.escalationReason || 'Farmer requested human officer verification.',
+            missing_facts: pkt.missing_facts || [],
+            status: pkt.status || 'open',
+            officer_notes: pkt.officer_notes || '',
+            created_at: pkt.created_at || new Date().toISOString(),
+          });
+        }
         setEscalateStatus({
           state: 'saved',
-          ticket: data.casePacket?.ticket_code,
+          ticket: pkt?.ticket_code,
           message: data.message,
         });
       }

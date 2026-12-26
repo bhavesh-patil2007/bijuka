@@ -17,6 +17,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { useApp } from '@/components/AppProvider';
 import type { Language } from '@/lib/i18n';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
 
 interface QueryLogRow {
   id: string;
@@ -53,6 +54,12 @@ const DISTRICTS = [
 export default function AccountPage() {
   const router = useRouter();
   const { user, profile, authLoading, refreshAuth, setLang } = useApp();
+
+  useEffect(() => {
+    if (!AUTH_ENABLED) {
+      router.replace('/');
+    }
+  }, [router]);
 
   const [fullName, setFullName] = useState('');
   const [district, setDistrict] = useState('Pune');
@@ -117,6 +124,10 @@ export default function AccountPage() {
     router.push('/');
     router.refresh();
   };
+
+  if (!AUTH_ENABLED) {
+    return null;
+  }
 
   if (authLoading) {
     return (

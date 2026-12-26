@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { Language } from '@/lib/i18n';
 import { createClient } from '@/lib/supabase/client';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
 
 export interface UserProfile {
   id: string;
@@ -104,6 +105,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedTheme === 'dark' || savedTheme === 'light') {
         applyTheme(savedTheme);
       }
+    }
+
+    if (!AUTH_ENABLED) {
+      setAuthLoading(false);
+      return;
     }
 
     refreshAuth();

@@ -1,15 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sprout, Eye, EyeOff, Loader2, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useApp } from '@/components/AppProvider';
 import type { Language } from '@/lib/i18n';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
 
 export default function AuthPage() {
   const router = useRouter();
   const { refreshAuth, setLang } = useApp();
+
+  useEffect(() => {
+    if (!AUTH_ENABLED) {
+      router.replace('/');
+    }
+  }, [router]);
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -82,6 +89,10 @@ export default function AuthPage() {
       setLoading(false);
     }
   };
+
+  if (!AUTH_ENABLED) {
+    return null;
+  }
 
   return (
     <div className="mx-auto my-10 max-w-4xl px-4">
