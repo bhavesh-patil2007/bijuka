@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
+
+export const dynamic = 'force-dynamic';
 
 const createCaseSchema = z.object({
-  farmerName: z.string().trim().min(1).max(100).default('Farmer'),
+  farmerName: z.string().trim().min(1).max(100).default('Guest Farmer'),
   language: z.enum(['en', 'hi', 'mr']).default('en'),
   district: z.string().trim().max(100).default('Pune'),
   schemeId: z.string().trim().max(60).optional().nullable(),
@@ -28,17 +31,38 @@ function generateTicketCode() {
 export async function GET() {
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
 
-    if (!user) {
-      return NextResponse.json({ error: 'Authentication required to view Case Packets.' }, { status: 401 });
+    if (AUTH_ENABLED) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        return NextResponse.json(
+          { error: 'Authentication required to view Case Packets.' },
+          { status: 401 }
+        );
+      }
+
+      const { data, error } = await supabase
+        .from('case_packets')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      return NextResponse.json({ cases: data || [], mode: 'authenticated' });
     }
 
+    // Open demo mode: return only anonymous non-PII demo Case Packets (user_id IS NULL)
     const { data, error } = await supabase
       .from('case_packets')
-      .select('*')
+      .select(
+        'id, ticket_code, farmer_name, language, district, scheme_id, question, reason, answers_given, missing_facts, status, officer_notes, created_at, updated_at'
+      )
+      .is('user_id', null)
       .order('created_at', { ascending: false })
       .limit(50);
 
@@ -46,7 +70,7 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ cases: data || [] });
+    return NextResponse.json({ cases: data || [], mode: 'open_demo' });
   } catch (err) {
     console.error('GET /api/cases error:', err);
     return NextResponse.json({ error: 'Failed to load case packets.' }, { status: 500 });
@@ -58,18 +82,25 @@ export async function POST(req: Request) {
     const body = await req.json();
     const parsed = createCaseSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid Case Packet data.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid Case Packet data.', details: parsed.error.flatten() },
+        { status: 400 }
+      );
     }
 
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    let userId: string | null = null;
+    if (AUTH_ENABLED) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      userId = user?.id ?? null;
+    }
 
     const ticketCode = generateTicketCode();
     const payload = {
       ticket_code: ticketCode,
-      user_id: user?.id ?? null,
+      user_id: userId,
       farmer_name: parsed.data.farmerName,
       language: parsed.data.language,
       district: parsed.data.district,
@@ -81,15 +112,35 @@ export async function POST(req: Request) {
       status: 'open',
     };
 
-    const { error } = await supabase.from('case_packets').insert(payload);
+    const { data, error } = await supabase
+      .from('case_packets')
+      .insert(payload)
+      .select(
+        'id, ticket_code, farmer_name, language, district, scheme_id, question, reason, answers_given, missing_facts, status, officer_notes, created_at, updated_at'
+      )
+      .single();
 
     if (error) {
+      // If user_id is NULL and SELECT policy isn't applied yet, fall back cleanly to insert-only payload
+      if (error.code === '42501') {
+        const retry = await supabase.from('case_packets').insert(payload);
+        if (retry.error) {
+          return NextResponse.json({ error: retry.error.message }, { status: 500 });
+        }
+        return NextResponse.json(
+          {
+            casePacket: { ...payload, created_at: new Date().toISOString() },
+            message: 'Case Packet created and queued for KVK / CSC review.',
+          },
+          { status: 201 }
+        );
+      }
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
     return NextResponse.json(
       {
-        casePacket: payload,
+        casePacket: data,
         message: 'Case Packet created and queued for KVK / CSC review.',
       },
       { status: 201 }
@@ -102,6 +153,13 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
+    if (!AUTH_ENABLED) {
+      return NextResponse.json(
+        { error: 'Status updates require officer authentication (AUTH_ENABLED=true).' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const parsed = patchCaseSchema.safeParse(body);
     if (!parsed.success) {

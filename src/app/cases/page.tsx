@@ -37,37 +37,43 @@ export default function CasesPage() {
   const fetchCases = async () => {
     setLoading(true);
     setError(null);
-    if (!AUTH_ENABLED) {
-      setCases(readLocalCases());
-      setLoading(false);
-      return;
-    }
     try {
-      const res = await fetch('/api/cases');
+      const res = await fetch('/api/cases', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not load case packets.');
+        if (!AUTH_ENABLED) {
+          setCases(readLocalCases());
+        } else {
+          setError(data.error || 'Could not load case packets.');
+        }
       } else {
-        setCases(data.cases || []);
+        const remote: CasePacketRow[] = data.cases || [];
+        if (!AUTH_ENABLED) {
+          const local = readLocalCases();
+          const seen = new Set(remote.map((r) => r.ticket_code));
+          setCases([...remote, ...local.filter((l) => !seen.has(l.ticket_code))]);
+        } else {
+          setCases(remote);
+        }
       }
     } catch {
-      setError('Network error loading case packets.');
+      if (!AUTH_ENABLED) {
+        setCases(readLocalCases());
+      } else {
+        setError('Network error loading case packets.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (!AUTH_ENABLED) {
-      setCases(readLocalCases());
-      setLoading(false);
-      return;
-    }
-    if (!authLoading && user) {
+    if (!AUTH_ENABLED || (!authLoading && user)) {
       fetchCases();
     } else if (!authLoading) {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user]);
 
   const handleCreate = async (e: React.FormEvent) => {

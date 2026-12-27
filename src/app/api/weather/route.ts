@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const districtId = searchParams.get('district') || 'pune';
-  const langParam = searchParams.get('lang') || 'en';
+  const langParam = searchParams.get('lang') || searchParams.get('language') || 'en';
   const lang: Language = langParam === 'hi' || langParam === 'mr' ? langParam : 'en';
 
   try {

@@ -6,7 +6,41 @@ import math
 import re
 from typing import Any, Protocol
 
-from rank_bm25 import BM25Okapi
+try:
+    from rank_bm25 import BM25Okapi
+except ImportError:
+    class BM25Okapi:  # type: ignore[no-redef]
+        """Lightweight pure-Python BM25Okapi fallback when rank_bm25 is unavailable."""
+
+        def __init__(self, corpus: list[list[str]], k1: float = 1.5, b: float = 0.75) -> None:
+            self.corpus = corpus
+            self.k1 = k1
+            self.b = b
+            self.doc_freqs: dict[str, int] = {}
+            self.doc_lens = [len(doc) for doc in corpus]
+            self.avgdl = (sum(self.doc_lens) / max(len(corpus), 1)) or 1.0
+            for doc in corpus:
+                for tok in set(doc):
+                    self.doc_freqs[tok] = self.doc_freqs.get(tok, 0) + 1
+
+        def get_scores(self, query: list[str]) -> list[float]:
+            n_docs = len(self.corpus)
+            scores: list[float] = []
+            for doc, doc_len in zip(self.corpus, self.doc_lens):
+                score = 0.0
+                tf_map: dict[str, int] = {}
+                for tok in doc:
+                    tf_map[tok] = tf_map.get(tok, 0) + 1
+                for q in query:
+                    tf = tf_map.get(q, 0)
+                    if tf == 0:
+                        continue
+                    df = self.doc_freqs.get(q, 0)
+                    idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+                    denom = tf + self.k1 * (1.0 - self.b + self.b * (doc_len / self.avgdl))
+                    score += idf * (tf * (self.k1 + 1.0)) / max(denom, 1e-9)
+                scores.append(score)
+            return scores
 
 from .config import settings
 from .kb_seed import SEED_CHUNKS, source_map

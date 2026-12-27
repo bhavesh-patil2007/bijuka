@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,6 +82,13 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    if (!AUTH_ENABLED) {
+      return NextResponse.json(
+        { error: 'KB curation writes require officer authentication (AUTH_ENABLED=true).' },
+        { status: 403 }
+      );
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

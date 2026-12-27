@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { evaluateEligibility } from '@/lib/rules';
 import { createClient } from '@/lib/supabase/server';
+import { AUTH_ENABLED } from '@/lib/featureFlags';
+
+export const dynamic = 'force-dynamic';
 
 const schema = z.object({
   schemeId: z.string().min(1),
@@ -14,7 +17,10 @@ export async function POST(req: Request) {
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid eligibility request.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Invalid eligibility request.', details: parsed.error.flatten() },
+        { status: 400 }
+      );
     }
 
     const { schemeId, answers, language } = parsed.data;
@@ -29,24 +35,28 @@ export async function POST(req: Request) {
       );
     }
 
+    // Best-effort non-PII eligibility evaluation log (anonymous when AUTH_ENABLED is false)
     try {
       const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        await supabase.from('eligibility_checks').insert({
-          user_id: user.id,
-          scheme_id: result.schemeId,
-          scheme_name: result.schemeName,
-          rule_version: result.ruleVersion,
-          language,
-          answers,
-          verdict: result.verdict,
-          clause_trace: result.clauseTrace,
-          missing_facts: result.missingFacts,
-        });
+      let userId: string | null = null;
+      if (AUTH_ENABLED) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        userId = user?.id ?? null;
       }
+
+      await supabase.from('eligibility_checks').insert({
+        user_id: userId,
+        scheme_id: result.schemeId,
+        scheme_name: result.schemeName,
+        rule_version: result.ruleVersion,
+        language,
+        answers,
+        verdict: result.verdict,
+        clause_trace: result.clauseTrace,
+        missing_facts: result.missingFacts,
+      });
     } catch {
       // Non-fatal logging failure
     }

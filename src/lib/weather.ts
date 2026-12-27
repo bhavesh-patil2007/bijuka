@@ -75,7 +75,10 @@ export async function fetchLiveWeatherAdvisory(
   const loc = DISTRICTS.find((d) => d.id === districtId) || DISTRICTS[0];
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FKolkata`;
 
-  const res = await fetch(url, { next: { revalidate: 600 } });
+  const res = await fetch(url, {
+    next: { revalidate: 600 },
+    signal: AbortSignal.timeout(6000),
+  });
   if (!res.ok) {
     throw new Error(`Weather API failed with status ${res.status}`);
   }
